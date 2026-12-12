@@ -37,6 +37,6 @@ Exécuter `equilibrium-flashing-nozzle` ou `equilibrium-pump-needle`. `flux_rela
 
 Les paramètres restent `unverified`. Cette limite suppose un pseudo-fluide pur, vapeur idéale, dilatation liquide nulle et vitesse commune. Temps finis de nucléation/relaxation, glissement, pulvérisation, gaz porteur et récepteur avec combustion sont omis. L’encadrement utilise des marges binary64 déclarées, sans preuve formelle par arrondis dirigés. Près des transitions critiques, interpréter la gorge avec l’enveloppe de flux. Validité mesurée et acceptation Unity réelle restent ouvertes.
 
-Résoudre le séjour à vitesse finie dans la buse avec des preuves matériau, puis ajouter spray résolu et récepteurs en combustion compatibles. Poursuivre allumage, admission/échappement, pertes mécaniques, actionnement de transmission et coordination ECU/TCU. Étalonnage mesuré et acceptation Unity restent distincts.
+[Temps de séjour du carburant dans une buse à section variable](RELAXING_FUEL_NOZZLE.fr.md)
 
 [NASA: injector flow and finite phase-transfer times](https://ntrs.nasa.gov/api/citations/20190001326/downloads/20190001326.pdf) · [NIST: thermodynamic derivatives](https://pages.nist.gov/teqp-docs/en/latest/derivs/derivs.html) · [Lund: two-phase relaxation hierarchy](https://www.sintef.no/globalassets/project/co2-dynamics/publications/lund_two-phase_relaxation_hierarchy.pdf)

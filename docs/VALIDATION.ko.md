@@ -2,6 +2,44 @@
 
 [English](VALIDATION.md) · [简体中文](VALIDATION.zh-CN.md) · [Français](VALIDATION.fr.md) · [Русский](VALIDATION.ru.md) · [日本語](VALIDATION.ja.md) · **한국어** · [Deutsch](VALIDATION.de.md) · [Español](VALIDATION.es.md) · [Italiano](VALIDATION.it.md) · [Português](VALIDATION.pt-BR.md)
 
+## 2026-12-12 · 가변 단면 노즐의 연료 체류 시간
+
+고정 노즐에서는 연료가 양방향으로 흐릅니다. 각 셀은 증기 질량과 양쪽 끝 중 하나로 유입된 뒤의 평균 체류 시간을 기록합니다. [형상과 체류 시간](RELAXING_FUEL_NOZZLE.ko.md)
+
+| ID | win-x64 · .NET 10.0.12 |
+|---|---|
+| scope | `resolved nozzle` |
+| managed_checks | 12/12 |
+| schema_laboratories | 69/69 |
+| schema_negative_cases | 15/15 |
+| agent_examples | 68 |
+| api | 0.47.0 |
+| asset | power.asset.v42 |
+| v41_fixture_sha256 | 88c2957e6b3492c34afc7fc9b933ccc9ee708471064785a5c0b70ae44814ab52 |
+| calibration | unverified |
+| Unity Editor/Play/Player/IL2CPP | unverified |
+| model_fingerprint | f562a77cee288dbe |
+| source_sha256 | ba2077e10592d7ac75213936ab87cb9c1be8d2c5f4a5b005dd8fc6c5f8ce6172 |
+| replay_boundaries | 11/11 |
+| final_state_hash | 980c3e6cc900a0be |
+| KPIs | 9/9 |
+| energy_residual | 0 J |
+| mass_residual | 6.452008777913616e-23 kg |
+| vapor_mass_residual | 4.4435108530582955e-23 kg |
+| mean_residence_time (100, 105) | 3.339800169865504e-05, 3.999999999999806e-05 s |
+| A(z) = A0 exp(k z) | k = −12 m⁻¹, u = 50 m/s, γ = 1.4, Δp / p0 = exp(−γ k u t) − 1 |
+| N, step_ns | (4, 200), (6, 100), (10, 50) |
+| abs(Δp / Δp_exact − 1), t = 200 ns | 0.00751648, 0.00336205, 0.00121933 |
+| step_ns | 2000, 1000, 500, 250 |
+| abs(Δmean_residence_time), step_ref = 25 ns | 6.51807e-10, 3.08213e-10, 1.41695e-10, 6.46355e-11 s |
+| abs(Δvapor_mass_fraction), step_ref = 25 ns | 2.00504e-5, 1.07245e-5, 5.24880e-6, 2.47597e-6 |
+| T0 | 313 K |
+| T | 333 K, 353 K |
+| p_sat / p_Antoine − 1 | −0.01285007, −0.03005452 |
+| Δh / Δh_Majer − 1 | 0.00021273, 0.00340787 |
+
+`artifacts/reports/relaxing-fuel-nozzle.json` · `artifacts/reports/resolved-nozzle-verification.log`
+
 ## 2026-11-17: 상변화 완화 연료 펌프와 동결 상 계량
 
 `compressible_fuel_chamber`는 `relaxing_fuel` 저장조의 부피를 제어할 수 있습니다. 가역 축 일은 증기 질량 분율을 고정하며 화학 완화는 별도의 에너지 보존 소스항입니다. `compressible_fuel_nozzle`은 `phase_mode`가 `frozen`일 때 두 완화 저장조를 연결하여 총질량, 증기 질량과 정체 엔탈피를 수송합니다. 실제 솔레노이드, 스프링과 스토퍼가 물리 니들을 통해 개도를 계량할 수 있습니다.

@@ -34,6 +34,6 @@ dx/dt_phase_source = (x_equilibrium(rho,u)-x)/tau
 
 Parameter bleiben `unverified`. Beide Ports benötigen dieselbe Domäne und dasselbe Material; relaxierende Ports lehnen Gleichgewichtstransit ab. Endliche Relaxation im Behälter löst keine Chemie oder Verweilzeit in einer volumenlosen Düse auf. Phasenschlupf, Flüssigkeitszugspannung, Keimbildungsbarriere, Spray, Trägergas und brennende Empfänger fehlen. Bewegte Behälter sind gemischt mit mittlerer Geschwindigkeit null; innere Kanalzellen bleiben starr mit einem Besitzer. Verdünnten idealen Dampf fern vom kritischen Bereich, erklärte positive Druck-/Temperaturgrenzen, positive latente Enthalpie und getrennte Koexistenzvolumina verwenden. Anfangsdampfanteile sind explizite Forschungseingaben. Numerische Übereinstimmung belegt weder Messkalibrierung noch tatsächliche Unity-Abnahme.
 
-Endliche Verweilzeit in der Düse mit Materialnachweisen auflösen, danach aufgelöstes Spray und kompatible brennende Empfänger ergänzen. Zündung, Ein-/Auslass, mechanische Verluste, Getriebeaktuierung und ECU/TCU-Koordination fortsetzen. Messkalibrierung und tatsächliche Unity-Abnahme bleiben getrennt.
+[Verweilzeit des Kraftstoffs in einer Düse mit variablem Querschnitt](RELAXING_FUEL_NOZZLE.de.md)
 
 [VALIDATION.de.md](VALIDATION.de.md)

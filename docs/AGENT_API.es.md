@@ -76,7 +76,7 @@ Windows usa el mismo comando `dotnet` y una ruta absoluta a la DLL. Una conexió
 
 ## Herramientas y resultados
 
-En la API de agente versión 0.46.0, `get_example_model` acepta un `name` opcional, por defecto `electrothermal`. `get_capabilities.examples` enumera los 67 ejemplos, incluidos tanque finito y recirculación. CLI `list-labs` devuelve los 68 laboratorios como JSON [`power.laboratory_catalog.v1`](../schemas/power.laboratory_catalog.v1.schema.json); `thermal-network` es exclusivo de CLI por diseño. Las capacidades también anuncian componentes, fidelidad, límites del solver y entradas. Los exports usan `power.asset.v41`, conservando lectores v1-v40. La validación y creación de sesión devuelven canales y unidades. Los KPI aprobados no establecen un tren motriz completo o calibrado.
+En la API de agente versión 0.47.0, `get_example_model` acepta un `name` opcional, por defecto `electrothermal`. `get_capabilities.examples` enumera los 68 ejemplos, incluidos tanque finito y recirculación. CLI `list-labs` devuelve los 69 laboratorios como JSON [`power.laboratory_catalog.v1`](../schemas/power.laboratory_catalog.v1.schema.json); `thermal-network` es exclusivo de CLI por diseño. Las capacidades también anuncian componentes, fidelidad, límites del solver y entradas. Los exports usan `power.asset.v42`, conservando lectores v1-v41. La validación y creación de sesión devuelven canales y unidades. Los KPI aprobados no establecen un tren motriz completo o calibrado.
 
 | Herramienta | Finalidad |
 |---|---|
@@ -610,7 +610,7 @@ nuevo. Consulta [AT_HYDRAULIC_ACTUATION.es.md](AT_HYDRAULIC_ACTUATION.es.md).
 
 `at_controller` acepta una marcha solicitada entera en [-1,4]; cero es punto muerto. Controla cinco pares de válvulas de llenado/vaciado y el bloqueo opcional del convertidor. El orden es entrada del portasatélites, solar pequeño, solar grande, freno del portasatélites, freno del solar grande y bloqueo.
 
-`controlled-hydraulic-ravigneaux` y `controlled-fired-hydraulic-ravigneaux` usan canal 900 e ID 1400. Conservan 99 y 122 estados declarados dentro del límite sin cambios de 128. v41 conserva rutas, ganancias y relojes y lee v1-v40.
+`controlled-hydraulic-ravigneaux` y `controlled-fired-hydraulic-ravigneaux` usan canal 900 e ID 1400. Conservan 99 y 122 estados declarados dentro del límite sin cambios de 128. v42 conserva rutas, ganancias y relojes y lee v1-v41.
 
 Son controles de investigación y los parámetros siguen `unverified`. Coordinación de par ECU, sensores/válvulas detallados, fallos completos del vehículo y calibración OEM siguen pendientes. Las pruebas managed y Standard no acreditan Unity Editor/Play/Player/IL2CPP real.
 
@@ -620,7 +620,7 @@ Son controles de investigación y los parámetros siguen `unverified`. Coordinac
 
 `liquid_rail_feed` asocia un inyector líquido con una bomba de desplazamiento existente y una frontera explícita de materia/calor. El nodo de salida hidráulica debe coincidir con la compliancia y presión absoluta inicial del raíl. Bomba e inyector poseen ese nodo; otras rutas fluidas no contabilizadas se rechazan.
 
-v41 conserva enlaces y temperatura de fuente y lee v1-v40. Intercambio analítico eje/presión, refinamiento ODE simultáneo independiente, mezcla térmica, balances masa/combustible/energía/volumen, retorno y rollback completo tienen verificaciones separadas.
+v42 conserva enlaces y temperatura de fuente y lee v1-v41. Intercambio analítico eje/presión, refinamiento ODE simultáneo independiente, mezcla térmica, balances masa/combustible/energía/volumen, retorno y rollback completo tienen verificaciones separadas.
 
 Tanque rígido mezclado, líquido incompresible y gas ideal. Oleaje/forma hidrostática, termodinámica de mezclas reales, cavitación, mapas medidos de bomba/válvula, calibración OEM y Unity Editor/Play/Player/IL2CPP real siguen abiertos. Parámetros `unverified`.
 
@@ -735,3 +735,11 @@ Un `compressible_fuel_chamber` puede controlar el volumen de un depósito `relax
 Ejecute `relaxing-fuel-chamber` o `relaxing-pump-needle`. Observe volumen/trabajo, fracciones real y de equilibrio, entropía de fase, `total_vapor_delivered`, inventarios de puertos y residuo global de vapor. Se comparan adiabáticas puras, cuadratura independiente de presión a fracción fija, trabajo infinitesimal, ciclo reversible y ODE independiente de eje con vapor ideal. Refinamiento acoplado, tiempo de fuente en depósitos compartidos, balances completos, cancelación, reversión, ramas, asignaciones, reproducción portátil y MCP real se verifican aparte. Los valores figuran en la evidencia de validación.
 
 [Bombas de combustible con relajación y dosificación congelada](RELAXING_FUEL_BOUNDARIES.es.md)
+
+## Tiempo de residencia del combustible en una tobera de sección variable
+
+Use `relaxing_fuel` en los depósitos y celdas de `relaxing_fuel_nozzle`. Incluya en `face_areas` un valor más que en `cells`, en orden de A a B. Omita `area`. La geometría es fija. Una aguja aparte puede dosificar el flujo de un depósito conectado.
+
+Ejecute `relaxing-fuel-nozzle` y consulte `mean_residence_time` en segundos en las celdas internas. El combustible inicial parte de cero. Para el entrante, el tiempo empieza a mitad del subpaso. La media ponderada por masa utiliza el flujo másico neto sin seguir gotas individuales.
+
+[Tiempo de residencia del combustible en una tobera de sección variable](RELAXING_FUEL_NOZZLE.es.md)

@@ -76,7 +76,7 @@ Windows uses the same `dotnet` command and an absolute path to the DLL. A produc
 
 ## Tools and results
 
-In agent API version 0.46.0, `get_example_model` takes an optional `name`, defaulting to `electrothermal`. `get_capabilities.examples` lists all 67 available examples, including finite-tank and recirculating fuel models. CLI `list-labs` returns all 68 laboratories as [`power.laboratory_catalog.v1`](../schemas/power.laboratory_catalog.v1.schema.json) JSON; `thermal-network` is CLI-only by design. Capabilities also advertise supported components, fidelity, solver limits and input bounds. Exports use `power.asset.v41`, with v1-v40 readers retained. Validation and session creation return output channels and units. Passing laboratory KPIs doesn't establish a complete or calibrated powertrain.
+In agent API version 0.47.0, `get_example_model` takes an optional `name`, defaulting to `electrothermal`. `get_capabilities.examples` lists all 68 available examples, including finite-tank and recirculating fuel models. CLI `list-labs` returns all 69 laboratories as [`power.laboratory_catalog.v1`](../schemas/power.laboratory_catalog.v1.schema.json) JSON; `thermal-network` is CLI-only by design. Capabilities also advertise supported components, fidelity, solver limits and input bounds. Exports use `power.asset.v42`, with v1-v41 readers retained. Validation and session creation return output channels and units. Passing laboratory KPIs doesn't establish a complete or calibrated powertrain.
 
 | Tool | Purpose |
 |---|---|
@@ -610,7 +610,7 @@ format. See [AT_HYDRAULIC_ACTUATION.md](AT_HYDRAULIC_ACTUATION.md).
 
 `at_controller` accepts an integer requested range in [-1,4]; zero is neutral. It owns five fill/drain actuator pairs and optional converter lockup. Route order is carrier input, small-sun input, large-sun input, carrier brake, large-sun brake, then lockup.
 
-The examples `controlled-hydraulic-ravigneaux` and `controlled-fired-hydraulic-ravigneaux` use request channel 900 and controller ID 1400. They retain 99 and 122 reported states within the unchanged 128-state limit. Asset v41 retains routes, gains and clocks and reads v1-v40.
+The examples `controlled-hydraulic-ravigneaux` and `controlled-fired-hydraulic-ravigneaux` use request channel 900 and controller ID 1400. They retain 99 and 122 reported states within the unchanged 128-state limit. Asset v42 retains routes, gains and clocks and reads v1-v41.
 
 These are research controls and parameters remain `unverified`. Coordinated ECU torque blending, detailed sensors/valves, comprehensive vehicle faults and OEM calibration remain unfinished. Managed and Standard checks do not establish actual Unity Editor/Play/Player/IL2CPP acceptance.
 
@@ -620,7 +620,7 @@ These are research controls and parameters remain `unverified`. Coordinated ECU 
 
 `liquid_rail_feed` pairs a liquid injector with an existing displacement pump and explicit material/thermal boundary. The hydraulic outlet node must match the rail compliance and initial absolute pressure. The paired pump and injector own this pressure node; other untracked fluid paths are rejected.
 
-Asset v41 retains feed links and source temperature and reads v1-v40. Analytic shaft/pressure exchange, independent simultaneous ODE refinement, caloric mixing, mass/fuel/energy/volume ledgers, reverse return and complete rollback have separate checks.
+Asset v42 retains feed links and source temperature and reads v1-v41. Analytic shaft/pressure exchange, independent simultaneous ODE refinement, caloric mixing, mass/fuel/energy/volume ledgers, reverse return and complete rollback have separate checks.
 
 This is a rigid mixed tank with incompressible liquid and ideal gas. Slosh/hydrostatic shape, real-fluid mixture thermodynamics, cavitation, measured pump/valve maps, OEM calibration and actual Unity Editor/Play/Player/IL2CPP remain open. Parameters remain `unverified`.
 
@@ -735,3 +735,11 @@ A `compressible_fuel_chamber` can own the volume of a `relaxing_fuel` reservoir.
 Run `relaxing-fuel-chamber` or `relaxing-pump-needle`. Observe chamber volume/work, actual and equilibrium quality, phase entropy, `total_vapor_delivered`, port inventories and the global vapor residual. Checks compare pure-phase adiabats, independent fixed-quality pressure quadrature, infinitesimal work, a reversible cycle and an independent ideal-vapor shaft ODE. Coupled finite-rate refinement, shared-reservoir source time, complete ledgers, cancellation, rollback, branches, allocations, portable replay and actual MCP have separate checks. Numerical values are in validation evidence.
 
 [Relaxing fuel pumps and frozen metering](RELAXING_FUEL_BOUNDARIES.md)
+
+## Fuel residence in a variable-area nozzle
+
+Use `relaxing_fuel_nozzle` with `relaxing_fuel` reservoirs and cells. Supply one more `face_areas` entry than `cells`, in order from A to B. Omit `area`. The passage has a fixed shape. A separate needle can meter a connected reservoir.
+
+Run `relaxing-fuel-nozzle`. Read `mean_residence_time` in seconds on the internal cells. Initial fuel starts at zero. Incoming fuel starts at zero at the substep midpoint. This mass-weighted mean uses the net mass flux and does not track individual droplets.
+
+[Fuel residence in a variable-area nozzle](RELAXING_FUEL_NOZZLE.md)

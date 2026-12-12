@@ -19,7 +19,7 @@ flowchart LR
     end
     cli["Power.Cli — 헤드리스 실험"]
     mcp["Power.Mcp — stdio MCP 도구 12개"]
-    assets["Power.Assets — .powerasset v41"]
+    assets["Power.Assets — .powerasset v42"]
     unity["Unity 6.6 스튜디오 — 3D 실험실"]
 
     model --> core
@@ -119,7 +119,7 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 |---|---|
 | `get_capabilities` | 모델, 제한, 시간과 개정 규약을 탐색. 여기서 시작하세요. |
 | `get_model_schema` | `power.model.v1`의 JSON Schema 2020-12 |
-| `get_example_model` | 편집 가능한 합성 모델과 실험 가져오기 (예제 47개) |
+| `get_example_model` | 편집 가능한 합성 모델과 실험 가져오기 (예제 68개) |
 | `validate_model` | 실행 없이 모델 검증. 구조화된 수리 진단 |
 | `run_experiment` | 경계가 있는 헤드리스 실행, 배치 리플레이·KPI·출처 포함 |
 | `export_model_asset` | 이식 가능한 `.powerasset` 내보내기 |
@@ -147,7 +147,7 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 > [!NOTE]
 > 모든 샘플 매개변수는 `unverified`입니다. 연구 값이지 교정 측정값이 아닙니다.
 
-아래 실험실은 JSON, CLI, MCP, Studio 가져오기 간에 정의를 공유합니다. 내보내기는 `power.asset.v41`를 사용하며 이전 자산의 판독기는 유지됩니다.
+아래 실험실은 JSON, CLI, MCP, Studio 가져오기 간에 정의를 공유합니다. 내보내기는 `power.asset.v42`를 사용하며 이전 자산의 판독기는 유지됩니다.
 
 연료 도메인 펌프는 이제 물리 니들과 증기 질량분율 동결 토출을 통해 유한 액체 체적 연소 수용실에 공급합니다. 전체 재고에는 상변화, 배제 일, 제트 운동에너지 및 정지 벽 충격량이 포함됩니다. [증기 질량분율 동결 연료 토출과 유한 수용실](docs/FUEL_DISCHARGE.ko.md) [축 구동 상변화 연료 펌프](docs/FUEL_CHAMBER_PUMP.ko.md)
 
@@ -165,8 +165,10 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 
 `compressible_fuel_chamber`는 `relaxing_fuel` 저장조의 부피를 제어할 수 있습니다. 가역 축 일은 증기 질량 분율을 고정하며 화학 완화는 별도의 에너지 보존 소스항입니다. `compressible_fuel_nozzle`은 `phase_mode`가 `frozen`일 때 두 완화 저장조를 연결하여 총질량, 증기 질량과 정체 엔탈피를 수송합니다. 실제 솔레노이드, 스프링과 스토퍼가 물리 니들을 통해 개도를 계량할 수 있습니다. [상변화 완화 연료 펌프와 동결 상 계량](docs/RELAXING_FUEL_BOUNDARIES.ko.md)
 
+고정 노즐에서는 연료가 양방향으로 흐릅니다. 각 셀은 증기 질량과 양쪽 끝 중 하나로 유입된 뒤의 평균 체류 시간을 기록합니다. [가변 단면 노즐의 연료 체류 시간](docs/RELAXING_FUEL_NOZZLE.ko.md)
+
 <details>
-<summary>사용 가능한 실험실 (68)</summary>
+<summary>사용 가능한 실험실 (69)</summary>
 
 | 예제 이름(`get_example_model`) | 실험실 | 다루는 내용 |
 |---|---|---|
@@ -238,6 +240,7 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 | `relaxing-fuel-duct` | `assets/labs/relaxing-fuel-duct.power.json` | 독립 증기 분율, 유한 속도 상변화와 보존 수송 |
 | `relaxing-fuel-chamber` | `assets/labs/relaxing-fuel-chamber.power.json` | 유한 완화 저장조, 가역 축 일과 보존형 동결 증기 계량 |
 | `relaxing-pump-needle` | `assets/labs/relaxing-pump-needle.power.json` | 유한 완화 저장조, 가역 축 일과 보존형 동결 증기 계량 |
+| `relaxing-fuel-nozzle` | `assets/labs/relaxing-fuel-nozzle.power.json` | 가변 단면 노즐의 연료 체류 시간 |
 
 </details>
 

@@ -14,7 +14,25 @@ flowchart LR
     UNI --> RE[디코드, 재컴파일, 지문 검사]
 ```
 
-## 현재 버전 41
+## 현재 버전 42
+
+노즐 레코드에는 구성 요소 인덱스, 셀 수, 순서대로 나열한 단면적, 두 저항, 유체 열 분율과 셀 ID가 들어갑니다. 각 단면적에는 단위가 있습니다.
+
+| `power.asset.v42` | `relaxing_fuel_nozzle` |
+|---|---|
+| component_kind | 53 |
+| fingerprint_tag | 47 |
+| cells | N = 1..24 |
+| face_areas | N + 1 |
+| record_bytes | 56 + 16 × N |
+| reported_states | 13 + N (+ 8 × N `relaxing_fuel`) |
+| output_field | 123 mean_residence_time |
+| unit | 55 Second |
+| retained_asset_readers | power.asset.v1..v41 |
+
+[가변 단면 노즐의 연료 체류 시간](RELAXING_FUEL_NOZZLE.ko.md)
+
+## 보존 버전 41
 
 `compressible_fuel_chamber`는 `relaxing_fuel` 저장조의 부피를 제어할 수 있습니다. 가역 축 일은 증기 질량 분율을 고정하며 화학 완화는 별도의 에너지 보존 소스항입니다. `compressible_fuel_nozzle`은 `phase_mode`가 `frozen`일 때 두 완화 저장조를 연결하여 총질량, 증기 질량과 정체 엔탈피를 수송합니다. 실제 솔레노이드, 스프링과 스토퍼가 물리 니들을 통해 개도를 계량할 수 있습니다.
 

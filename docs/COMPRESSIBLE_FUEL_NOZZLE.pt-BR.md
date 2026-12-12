@@ -41,6 +41,6 @@ Execute `compressible-fuel-nozzle` para descarga finita ou `compressible-pump-ne
 
 Os parâmetros continuam `unverified`. O pseudofluido puro usa vapor ideal e líquido compressível sem expansão térmica. Respeite pressão e temperatura declaradas, incluindo o jato ideal. O trânsito congelado pode manter líquido superaquecido sem prever limites medidos de nucleação ou metaestabilidade. Relaxação finita, deslizamento, spray resolvido, gás portador não condensável, receptor com combustão, mapas medidos e Unity real permanecem abertos. Conservação e reprodução não demonstram validade de hardware.
 
-Resolver residência finita no bocal com evidências do material, depois adicionar spray resolvido e receptores com combustão compatíveis. Continuar ignição, admissão/escape, perdas mecânicas, atuação da transmissão e coordenação ECU/TCU. Calibração medida e aceitação real do Unity seguem separadas.
+[Tempo de residência do combustível em um bocal de seção variável](RELAXING_FUEL_NOZZLE.pt-BR.md)
 
 [NASA: injector flow and finite phase-transfer times](https://ntrs.nasa.gov/api/citations/20190001326/downloads/20190001326.pdf) · [NIST: thermodynamic derivatives](https://pages.nist.gov/teqp-docs/en/latest/derivs/derivs.html) · [Lund: two-phase relaxation hierarchy](https://www.sintef.no/globalassets/project/co2-dynamics/publications/lund_two-phase_relaxation_hierarchy.pdf)

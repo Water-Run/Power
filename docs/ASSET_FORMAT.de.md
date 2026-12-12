@@ -14,7 +14,25 @@ flowchart LR
     UNI --> RE[Dekodieren, neu kompilieren, Fingerabdruck prüfen]
 ```
 
-## Aktuelle Version 41
+## Aktuelle Version 42
+
+Der Datensatz enthält den Komponentenindex, die Zellenzahl, die geordneten Flächen, beide Widerstände, den Wärmeanteil des Fluids und die geordneten Zell-IDs. Jede Fläche hat eine Einheit.
+
+| `power.asset.v42` | `relaxing_fuel_nozzle` |
+|---|---|
+| component_kind | 53 |
+| fingerprint_tag | 47 |
+| cells | N = 1..24 |
+| face_areas | N + 1 |
+| record_bytes | 56 + 16 × N |
+| reported_states | 13 + N (+ 8 × N `relaxing_fuel`) |
+| output_field | 123 mean_residence_time |
+| unit | 55 Second |
+| retained_asset_readers | power.asset.v1..v41 |
+
+[Verweilzeit des Kraftstoffs in einer Düse mit variablem Querschnitt](RELAXING_FUEL_NOZZLE.de.md)
+
+## Beibehaltene Version 41
 
 Ein `compressible_fuel_chamber` kann das Volumen eines `relaxing_fuel`-Behälters bestimmen. Reversible Wellenarbeit hält den Dampfmassenanteil fest; chemische Relaxation ist eine getrennte energieerhaltende Quelle. Ein `compressible_fuel_nozzle` verbindet zwei relaxierende Behälter mit `phase_mode` gleich `frozen` und transportiert Gesamtmasse, Dampfmasse und Stagnationsenthalpie. Eine physische Nadel mit Spule, Feder und Anschlag kann die Öffnung dosieren.
 

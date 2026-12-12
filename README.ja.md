@@ -19,7 +19,7 @@ flowchart LR
     end
     cli["Power.Cli — ヘッドレス実験"]
     mcp["Power.Mcp — 12 個の stdio MCP ツール"]
-    assets["Power.Assets — .powerasset v41"]
+    assets["Power.Assets — .powerasset v42"]
     unity["Unity 6.6 スタジオ — 3D ラボラトリー"]
 
     model --> core
@@ -119,7 +119,7 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 |---|---|
 | `get_capabilities` | モデル・制限・時間とリビジョンの規約を検索。ここから始めてください。 |
 | `get_model_schema` | `power.model.v1` の JSON Schema 2020-12 |
-| `get_example_model` | 編集可能な合成モデルと実験を取得(67 例) |
+| `get_example_model` | 編集可能な合成モデルと実験を取得(68 例) |
 | `validate_model` | 実行せずにモデルを検証。構造化された修復診断 |
 | `run_experiment` | 境界付きヘッドレス実行。バッチリプレイ・KPI・来歴付き |
 | `export_model_asset` | 移植可能な `.powerasset` をエクスポート |
@@ -147,7 +147,7 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 > [!NOTE]
 > すべてのサンプルパラメーターは `unverified` です。研究値であり、キャリブレーション測定ではありません。
 
-以下のラボラトリーは JSON・CLI・MCP・Studio インポート間で定義を共有します。エクスポートは `power.asset.v41` を使い、旧アセットのリーダーは保持されます。
+以下のラボラトリーは JSON・CLI・MCP・Studio インポート間で定義を共有します。エクスポートは `power.asset.v42` を使い、旧アセットのリーダーは保持されます。
 
 燃料域ポンプは物理ニードルと凍結蒸気質量分率の流出を介して、有限液体体積の燃焼受容室へ供給します。全在庫に相変化、排除仕事、噴流運動エネルギー、静止壁力積を含みます。 [蒸気質量分率を凍結した燃料流出と有限受容室](docs/FUEL_DISCHARGE.ja.md) [軸駆動の相変化燃料ポンプ](docs/FUEL_CHAMBER_PUMP.ja.md)
 
@@ -165,8 +165,10 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 
 `compressible_fuel_chamber` は `relaxing_fuel` 貯槽の体積を制御できます。可逆な軸仕事では蒸気質量分率を固定し、化学緩和はエネルギー保存の独立源項として扱います。`compressible_fuel_nozzle` は `phase_mode` が `frozen` のとき二つの緩和貯槽を結び、全質量、蒸気質量、よどみエンタルピーを輸送します。実際のソレノイド、ばね、ストッパーを備えた物理針弁で開度を計量できます。 [相変化緩和燃料ポンプと凍結相計量](docs/RELAXING_FUEL_BOUNDARIES.ja.md)
 
+固定ノズルには両方向に燃料が流れます。各セルは蒸気質量と、どちらかの端から流入してからの平均滞留時間を記録します。 [可変断面ノズル内の燃料滞留時間](docs/RELAXING_FUEL_NOZZLE.ja.md)
+
 <details>
-<summary>利用可能なラボラトリー(68)</summary>
+<summary>利用可能なラボラトリー(69)</summary>
 
 | 例名(`get_example_model`) | ラボラトリー | 検証内容 |
 |---|---|---|
@@ -238,6 +240,7 @@ dotnet /absolute/path/to/Power/src/Power.Mcp/bin/Release/net10.0/Power.Mcp.dll
 | `relaxing-fuel-duct` | `assets/labs/relaxing-fuel-duct.power.json` | 独立蒸気分率、有限速度相変化、保存型輸送 |
 | `relaxing-fuel-chamber` | `assets/labs/relaxing-fuel-chamber.power.json` | 有限緩和貯槽、可逆軸仕事、保存型凍結蒸気計量 |
 | `relaxing-pump-needle` | `assets/labs/relaxing-pump-needle.power.json` | 有限緩和貯槽、可逆軸仕事、保存型凍結蒸気計量 |
+| `relaxing-fuel-nozzle` | `assets/labs/relaxing-fuel-nozzle.power.json` | 可変断面ノズル内の燃料滞留時間 |
 
 </details>
 

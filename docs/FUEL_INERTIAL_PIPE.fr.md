@@ -36,6 +36,6 @@ Une solution harmonique indépendante à compliance finie et une RK4 indépendan
 
 Les paramètres restent `unverified`. Respecter les plages de température/pression et la stabilité liquide corrigée en pression. Un intervalle échoué est entièrement annulé ; réduire le pas et vérifier épuisement, pression et phase. Densité variable diphasique, cavitation, acoustique, gravité, géométrie mobile et fronts thermiques résolus sont omis. La combustion prescrite ne valide pas chimie d'équilibre ni entropie réactionnelle détaillées.
 
-Résoudre le séjour à vitesse finie dans la buse avec des preuves matériau, puis ajouter spray résolu et récepteurs en combustion compatibles. Poursuivre allumage, admission/échappement, pertes mécaniques, actionnement de transmission et coordination ECU/TCU. Étalonnage mesuré et acceptation Unity restent distincts. [Conduites de carburant compressible à l’équilibre](EQUILIBRIUM_FUEL_DUCT.fr.md)
+[Temps de séjour du carburant dans une buse à section variable](RELAXING_FUEL_NOZZLE.fr.md)
 
 [Modelica: momentum and energy balances](https://doc.modelica.org/Modelica%203.2.3/Resources/helpWSM/Modelica/Modelica.Fluid.UsersGuide.ComponentDefinition.BalanceEquations.html) · [Modelica: dynamic pipe boundaries](https://doc.modelica.org/om/Modelica.Fluid.Pipes.DynamicPipe.html) · [VALIDATION.md](VALIDATION.md)

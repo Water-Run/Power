@@ -19,7 +19,7 @@ flowchart LR
     end
     cli["Power.Cli — esperimenti senza interfaccia"]
     mcp["Power.Mcp — 12 strumenti MCP via stdio"]
-    assets["Power.Assets — .powerasset v41"]
+    assets["Power.Assets — .powerasset v42"]
     unity["Studio Unity 6.6 — laboratori 3D"]
 
     model --> core
@@ -119,7 +119,7 @@ Il servizio espone dodici strumenti con schemi di input e output:
 |---|---|
 | `get_capabilities` | Scopre modelli, limiti e convenzioni di tempo e revisione. Inizia qui. |
 | `get_model_schema` | JSON Schema 2020-12 per `power.model.v1` |
-| `get_example_model` | Ottiene un modello sintetico modificabile e il suo esperimento (67 esempi) |
+| `get_example_model` | Ottiene un modello sintetico modificabile e il suo esperimento (68 esempi) |
 | `validate_model` | Valida un modello senza eseguirlo; diagnostica di riparazione strutturata |
 | `run_experiment` | Esecuzione senza interfaccia e limitata, con replay batch, KPI e provenienza |
 | `export_model_asset` | Esporta un `.powerasset` portabile |
@@ -147,7 +147,7 @@ Un grafo di ricerca Ravigneaux a quattro gamme aggiunge percorsi planetari compo
 > [!NOTE]
 > Tutti i parametri di esempio sono `unverified`: valori di ricerca, non misure calibrate.
 
-I laboratori seguenti condividono le definizioni tra import JSON, CLI, MCP e Studio. Le esportazioni usano `power.asset.v41`, mantenendo i lettori per gli asset precedenti.
+I laboratori seguenti condividono le definizioni tra import JSON, CLI, MCP e Studio. Le esportazioni usano `power.asset.v42`, mantenendo i lettori per gli asset precedenti.
 
 La pompa del dominio carburante alimenta ora ago fisico e scarico a titolo congelato in un ricevitore acceso con volume liquido finito. Gli inventari comprendono cambio fase, lavoro di spostamento, energia cinetica del getto e impulso sulla parete ferma. [Scarico carburante a titolo congelato e ricevitori finiti](docs/FUEL_DISCHARGE.it.md) [Pompa carburante a cambio di fase azionata da albero](docs/FUEL_CHAMBER_PUMP.it.md)
 
@@ -165,8 +165,10 @@ Un nodo `relaxing_fuel` ha una frazione massica di vapore indipendente. Liquido 
 
 Un `compressible_fuel_chamber` può controllare il volume di un serbatoio `relaxing_fuel`. Il lavoro reversibile dell’albero mantiene fissa la frazione di vapore; il rilassamento chimico è una sorgente separata che conserva energia. Un `compressible_fuel_nozzle` collega due serbatoi rilassanti con `phase_mode` su `frozen`, trasportando massa totale, vapore ed entalpia di ristagno. Un ago fisico con bobina, molla e battuta può dosare l’apertura. [Pompe a combustibile con rilassamento e dosaggio congelato](docs/RELAXING_FUEL_BOUNDARIES.it.md)
 
+L’ugello fisso permette il flusso nei due sensi. Ogni cella registra la massa di vapore e il tempo medio dall’ingresso del carburante da una delle due estremità. [Tempo di permanenza del carburante in un ugello a sezione variabile](docs/RELAXING_FUEL_NOZZLE.it.md)
+
 <details>
-<summary>Laboratori disponibili (68)</summary>
+<summary>Laboratori disponibili (69)</summary>
 
 | Nome esempio (`get_example_model`) | Laboratorio | Cosa esercita |
 |---|---|---|
@@ -238,6 +240,7 @@ Un `compressible_fuel_chamber` può controllare il volume di un serbatoio `relax
 | `relaxing-fuel-duct` | `assets/labs/relaxing-fuel-duct.power.json` | Frazione di vapore indipendente, fase a velocità finita e trasporto conservativo |
 | `relaxing-fuel-chamber` | `assets/labs/relaxing-fuel-chamber.power.json` | Serbatoi a rilassamento finito, lavoro reversibile e dosaggio conservativo di vapore congelato |
 | `relaxing-pump-needle` | `assets/labs/relaxing-pump-needle.power.json` | Serbatoi a rilassamento finito, lavoro reversibile e dosaggio conservativo di vapore congelato |
+| `relaxing-fuel-nozzle` | `assets/labs/relaxing-fuel-nozzle.power.json` | Tempo di permanenza del carburante in un ugello a sezione variabile |
 
 </details>
 

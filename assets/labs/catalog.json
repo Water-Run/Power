@@ -408,6 +408,12 @@
       "asset_name": "RelaxingPumpNeedle",
       "display_name": "Finite-rate fuel pump and physical needle laboratory",
       "agent_example": true
+    },
+    {
+      "name": "relaxing-fuel-nozzle",
+      "asset_name": "RelaxingFuelNozzle",
+      "display_name": "Finite-rate nozzle residence laboratory",
+      "agent_example": true
     }
   ]
 }

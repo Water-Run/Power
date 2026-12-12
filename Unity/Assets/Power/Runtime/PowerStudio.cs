@@ -393,11 +393,16 @@ namespace Power.Studio
                 Shape("Grid Z", PrimitiveType.Cube, new Vector3(0, -0.04f, i), new Vector3(20, 0.006f, 0.012f), grid);
             }
             var positions = new Dictionary<uint, Vector3>();
-            int columns = Math.Min(4, Math.Max(1, (int)Math.Ceiling(Math.Sqrt(_asset.Nodes.Count))));
-            int rows = (_asset.Nodes.Count + columns - 1) / columns;
-            for (int i = 0; i < _asset.Nodes.Count; ++i)
+            // Passage cells belong between their two vessels, in authored flow order.
+            var cells = new HashSet<uint>();
+            foreach (var component in _asset.Components)
+                if (component.FuelDuct != null) cells.UnionWith(component.FuelDuct.Cells);
+            var visibleNodes = _asset.Nodes.Where(node => !cells.Contains(node.Id)).ToArray();
+            int columns = Math.Min(4, Math.Max(1, (int)Math.Ceiling(Math.Sqrt(visibleNodes.Length))));
+            int rows = (visibleNodes.Length + columns - 1) / columns;
+            for (int i = 0; i < visibleNodes.Length; ++i)
             {
-                var node = _asset.Nodes[i];
+                var node = visibleNodes[i];
                 var position = new Vector3((i % columns - (columns - 1) * 0.5f) * 3.2f, 1.6f, (i / columns - (rows - 1) * 0.5f) * 2.8f);
                 if (node.Domain == Domain.Rotational)
                 {
@@ -429,7 +434,7 @@ namespace Power.Studio
                     Shape("Hydraulic chamber " + node.Id, PrimitiveType.Cylinder, position, new Vector3(1.0f, 0.65f, 1.0f), blue);
                     Shape("Hydraulic compliance marker " + node.Id, PrimitiveType.Cube, position + Vector3.up * 0.7f, new Vector3(0.7f, 0.08f, 0.7f), steel);
                 }
-                else if (node.Domain == Domain.Fuel)
+                else if (node.Domain == Domain.Fuel || node.Domain == Domain.CompressibleFuel || node.Domain == Domain.RelaxingFuel)
                 {
                     position.y = 1.0f;
                     var surface = Surface(new Color(0.15f, 0.48f, 0.35f));
@@ -483,7 +488,29 @@ namespace Power.Studio
                 if (component.Kind == ComponentKind.FuelRestriction || component.Kind == ComponentKind.FuelCheckValve || component.Kind == ComponentKind.FuelHeatLink)
                     Connection((component.Kind == ComponentKind.FuelHeatLink ? "Fuel heat link " : "Fuel restriction ") + component.Id,
                         a, positions[component.NodeB], component.Kind == ComponentKind.FuelHeatLink ? copper : blue, 0.08f);
-                if (component.Kind == ComponentKind.FuelChamber)
+                if (component.FuelDuct != null)
+                {
+                    var duct = component.FuelDuct;
+                    Vector3 b = positions[component.NodeB];
+                    Vector3 inset = (b - a).normalized * .64f;
+                    Vector3 start = a + inset, end = b - inset;
+                    double Area(Quantity q) => q.Unit == Unit.SquareMillimeter ? q.Value / 1e6 : q.Value;
+                    double maximum = duct.FaceAreas == null ? 1 : duct.FaceAreas.Max(Area);
+                    for (int cell = 0; cell < duct.Cells.Count; ++cell)
+                    {
+                        uint id = duct.Cells[cell];
+                        double ratio = duct.FaceAreas == null ? 1 :
+                            .5 * (Area(duct.FaceAreas[cell]) + Area(duct.FaceAreas[cell + 1])) / maximum;
+                        var surface = Surface(new Color(0.15f, 0.48f, 0.35f));
+                        _thermalMaterials.Add(id, surface);
+                        // Equal schematic lengths, diameter proportional to the square root of area.
+                        Connection("Fuel cell " + id, Vector3.Lerp(start, end, (float)cell / duct.Cells.Count),
+                            Vector3.Lerp(start, end, (float)(cell + 1) / duct.Cells.Count), surface, .75f * (float)Math.Sqrt(ratio));
+                    }
+                }
+                if (component.Kind == ComponentKind.CompressibleFuelNozzle)
+                    Connection("Fuel nozzle " + component.Id, a, positions[component.NodeB], blue, .14f);
+                if (component.Kind == ComponentKind.FuelChamber || component.Kind == ComponentKind.CompressibleFuelChamber)
                 {
                     Vector3 fuel = positions[component.NodeB], center = (a + fuel) * 0.5f + Vector3.up * 0.6f;
                     Shape("Fuel chamber " + component.Id, PrimitiveType.Cylinder, center, new Vector3(0.7f, 0.4f, 0.7f), copper);

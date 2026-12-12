@@ -66,6 +66,30 @@ namespace Power.Studio.Tests
         }
 
         [UnityTest]
+        public IEnumerator ResolvedNozzleUsesOrderedCellsAndReplaysTheSavedExperiment()
+        {
+            _host = new GameObject("Nozzle model test");
+            var studio = _host.AddComponent<PowerStudio>();
+            var source = Resources.Load<PowerModelAsset>("RelaxingFuelNozzle");
+            Assert.That(source, Is.Not.Null);
+            studio.SetModelAsset(source);
+            studio.RunReferenceExperiment();
+            studio.SetRunning(false);
+            yield return null;
+            var inlet = _host.transform.Find("Power generated lab/Fuel cell 100");
+            var throat = _host.transform.Find("Power generated lab/Fuel cell 103");
+            Assert.That(inlet, Is.Not.Null);
+            Assert.That(throat, Is.Not.Null);
+            Assert.That(throat.localScale.x, Is.LessThan(inlet.localScale.x));
+            var asset = source.Load();
+            var playback = asset.CreatePlayback();
+            Assert.That(playback.Advance(asset.DurationNanoseconds), Is.EqualTo(SimulationStatus.Ok));
+            studio.AdvanceOnePresentationStep();
+            Assert.That(studio.StateHash, Is.EqualTo(playback.ReadSnapshot(new Scalar[asset.Model.OutputCount]).StateHash));
+            Assert.That(studio.SimulationTimeNanoseconds, Is.EqualTo(asset.DurationNanoseconds));
+        }
+
+        [UnityTest]
         public IEnumerator ImportedCylinderMovesPistonAndReplaysTheExperiment()
         {
             _host = new GameObject("Cylinder model test");

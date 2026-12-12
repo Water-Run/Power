@@ -31,7 +31,7 @@ flowchart LR
 | Documento | Che cos'è |
 |---|---|
 | [API agente](AGENT_API.it.md) | Strumenti MCP, revisioni, errori e la sequenza delle operazioni |
-| [Formato degli asset](ASSET_FORMAT.it.md) | `.powerasset` v41 e i lettori da v1 a v40 |
+| [Formato degli asset](ASSET_FORMAT.it.md) | `.powerasset` v42 e i lettori da v1 a v41 |
 | [Scarico carburante a titolo congelato e ricevitori finiti](FUEL_DISCHARGE.it.md) | Strozzamento a titolo congelato, spostamento liquido finito e pompa/ago fisici in combustione |
 | [Quantità di moto della linea finita di carburante liquido](FUEL_INERTIAL_PIPE.it.md) | Inventario liquido finito, portata dinamica, miscela termica e lavoro conservativo |
 | [Condotti di combustibile comprimibile in equilibrio](EQUILIBRIUM_FUEL_DUCT.it.md) | Trasporto bifase comprimibile conservativo e acustica d’equilibrio |
@@ -40,6 +40,7 @@ flowchart LR
 | [Transito di combustibile all’equilibrio negli ugelli](EQUILIBRIUM_FUEL_NOZZLE.it.md) | Vaporizzazione d’equilibrio, involucro critico globale e ago reale |
 | [Rilassamento di fase del combustibile a velocità finita](RELAXING_FUEL.it.md) | Frazione di vapore indipendente, fase a velocità finita e trasporto conservativo |
 | [Pompe a combustibile con rilassamento e dosaggio congelato](RELAXING_FUEL_BOUNDARIES.it.md) | Serbatoi a rilassamento finito, lavoro reversibile e dosaggio conservativo di vapore congelato |
+| [Tempo di permanenza del carburante in un ugello a sezione variabile](RELAXING_FUEL_NOZZLE.it.md) | L’ugello fisso permette il flusso nei due sensi. Ogni cella registra la massa di vapore e il tempo medio dall’ingresso del carburante da una delle due estremità. |
 | [Riferimento della quantità di moto all'ingresso liquido](LIQUID_COLUMN.it.md) | Inerzia d'ingresso monofase, calore d'attrito e quantità di moto del secondo ordine verificata |
 | [Confine Zig nativo](NATIVE_ZIG.it.md) | I prototipi Zig archiviati e l'ABI versionata |
 

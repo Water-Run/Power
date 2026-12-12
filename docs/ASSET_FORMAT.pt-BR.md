@@ -14,7 +14,25 @@ flowchart LR
     UNI --> RE[Decodificar, recompilar, conferir a impressão digital]
 ```
 
-## Versão atual 41
+## Versão atual 42
+
+O registro contém o índice do componente, o número de células, as áreas em ordem, as duas resistências, a fração de calor do fluido e os IDs das células em ordem. Cada área inclui a unidade.
+
+| `power.asset.v42` | `relaxing_fuel_nozzle` |
+|---|---|
+| component_kind | 53 |
+| fingerprint_tag | 47 |
+| cells | N = 1..24 |
+| face_areas | N + 1 |
+| record_bytes | 56 + 16 × N |
+| reported_states | 13 + N (+ 8 × N `relaxing_fuel`) |
+| output_field | 123 mean_residence_time |
+| unit | 55 Second |
+| retained_asset_readers | power.asset.v1..v41 |
+
+[Tempo de residência do combustível em um bocal de seção variável](RELAXING_FUEL_NOZZLE.pt-BR.md)
+
+## Versão preservada 41
 
 Um `compressible_fuel_chamber` pode controlar o volume de um reservatório `relaxing_fuel`. O trabalho reversível do eixo mantém a fração de vapor fixa; a relaxação química é uma fonte separada que conserva energia. Um `compressible_fuel_nozzle` conecta dois reservatórios relaxantes com `phase_mode` em `frozen`, transportando massa total, vapor e entalpia de estagnação. Uma agulha física com bobina, mola e batente pode dosar a abertura.
 

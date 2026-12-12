@@ -14,7 +14,25 @@ flowchart LR
     UNI --> RE[デコード、再コンパイル、フィンガープリント検査]
 ```
 
-## 現行バージョン 41
+## 現行バージョン 42
+
+ノズルのレコードは部品インデックス、セル数、順序付き断面積、二つの抵抗、流体への熱配分率、順序付きセル ID を保持します。各断面積には単位が付きます。
+
+| `power.asset.v42` | `relaxing_fuel_nozzle` |
+|---|---|
+| component_kind | 53 |
+| fingerprint_tag | 47 |
+| cells | N = 1..24 |
+| face_areas | N + 1 |
+| record_bytes | 56 + 16 × N |
+| reported_states | 13 + N (+ 8 × N `relaxing_fuel`) |
+| output_field | 123 mean_residence_time |
+| unit | 55 Second |
+| retained_asset_readers | power.asset.v1..v41 |
+
+[可変断面ノズル内の燃料滞留時間](RELAXING_FUEL_NOZZLE.ja.md)
+
+## 保持バージョン 41
 
 `compressible_fuel_chamber` は `relaxing_fuel` 貯槽の体積を制御できます。可逆な軸仕事では蒸気質量分率を固定し、化学緩和はエネルギー保存の独立源項として扱います。`compressible_fuel_nozzle` は `phase_mode` が `frozen` のとき二つの緩和貯槽を結び、全質量、蒸気質量、よどみエンタルピーを輸送します。実際のソレノイド、ばね、ストッパーを備えた物理針弁で開度を計量できます。
 

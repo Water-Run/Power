@@ -42,7 +42,7 @@ Exécuter `relaxing-fuel-evaporation` ou `relaxing-fuel-duct`. Observer les titr
 
 Les paramètres restent `unverified`. Les deux ports doivent avoir le même domaine et matériau ; les ports relaxants rejettent le transit à l’équilibre. Une relaxation finie dans les réservoirs ne résout ni conversion chimique ni séjour dans une buse de volume nul. Le modèle omet glissement, tension liquide négative, barrière de nucléation, spray, gaz porteur et récepteur en combustion. Les réservoirs mobiles sont mélangés sans vitesse moyenne ; les cellules du conduit restent rigides avec un propriétaire unique. Utiliser une vapeur idéale diluée loin du critique, dans les bornes déclarées de pression positive et température, avec enthalpie latente positive et volumes de coexistence distincts. Le titre initial est une entrée de recherche explicite. L’accord numérique n’établit ni étalonnage mesuré ni acceptation Unity réelle.
 
-Résoudre le séjour à vitesse finie dans la buse avec des preuves matériau, puis ajouter spray résolu et récepteurs en combustion compatibles. Poursuivre allumage, admission/échappement, pertes mécaniques, actionnement de transmission et coordination ECU/TCU. Étalonnage mesuré et acceptation Unity restent distincts.
+[Temps de séjour du carburant dans une buse à section variable](RELAXING_FUEL_NOZZLE.fr.md)
 
 [VALIDATION.fr.md](VALIDATION.fr.md)
 

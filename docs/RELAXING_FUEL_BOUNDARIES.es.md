@@ -34,6 +34,6 @@ Ejecute `relaxing-fuel-chamber` o `relaxing-pump-needle`. Observe volumen/trabaj
 
 Los parámetros siguen `unverified`. Ambos puertos deben tener el mismo dominio y material; los relajantes rechazan tránsito de equilibrio. La relajación finita en depósitos no resuelve conversión química ni residencia dentro de una tobera sin volumen. Faltan deslizamiento de fases, tensión negativa del líquido, barrera de nucleación, pulverización, gas portador y receptor con combustión. Los depósitos móviles están mezclados con velocidad global nula; las celdas del conducto son rígidas con un propietario. Use vapor ideal diluido lejos de la zona crítica, límites declarados de presión positiva y temperatura, entalpía latente positiva y volúmenes de coexistencia separados. La fracción inicial es una entrada de investigación explícita. El acuerdo numérico no acredita calibración medida ni aceptación real de Unity.
 
-Resolver residencia finita en la tobera con evidencia del material, después añadir pulverización resuelta y receptores con combustión compatibles. Continuar encendido, admisión/escape, pérdidas mecánicas, actuación de transmisión y coordinación ECU/TCU. Calibración medida y aceptación real de Unity siguen separadas.
+[Tiempo de residencia del combustible en una tobera de sección variable](RELAXING_FUEL_NOZZLE.es.md)
 
 [VALIDATION.es.md](VALIDATION.es.md)

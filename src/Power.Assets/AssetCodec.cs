@@ -14,8 +14,8 @@ public sealed class AssetFormatException(string message) : ArgumentException(mes
 /// <summary>Versioned little-endian model/experiment data, never executable code or serialized solver factors.</summary>
 public static class AssetCodec
 {
-    public const int FormatVersion = 41, MaxBytes = 1_048_576;
-    public const string FormatName = "power.asset.v41";
+    public const int FormatVersion = 42, MaxBytes = 1_048_576;
+    public const string FormatName = "power.asset.v42";
     private static readonly byte[] Magic = Encoding.ASCII.GetBytes("POWERAST");
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
@@ -61,7 +61,8 @@ public static class AssetCodec
         int nozzles = asset.Components.Count(c=>c.Kind==ComponentKind.CompressibleFuelNozzle);
         int compressible = asset.Nodes.Count(n => n.Domain is Domain.CompressibleFuel or Domain.RelaxingFuel);
         int relaxing=asset.Nodes.Count(n=>n.Domain==Domain.RelaxingFuel);
-        long ductBytes = asset.Components.Sum(c => c.FuelDuct is null ? 0L : 56L + 4L * c.FuelDuct.Cells.Count);
+        long ductBytes = asset.Components.Sum(c => c.FuelDuct is not { } duct ? 0L :
+            56L + (duct.FaceAreas is null ? 4L : 16L) * duct.Cells.Count);
         long size = 8 + 4 + 8 + 8 + 8 + 8 + 2 + Utf8.GetByteCount(asset.Name) + 32 + 40 * 4 +
             44L * asset.Nodes.Count + 156L * asset.Components.Count + 116L * cylinders + 24L * gases + 36L * orifices +
             72L * moving + 44L * valves + 40L * mixtures + 20L * reservoirMixtures + 56L * burners + 28L * clutches + 8L * gears + 20L * converters + 28L * points + 40L * hydraulicRestrictions + 64L * hydraulicClutches + 32L * pumps + 16L * reliefs + 80L * controllers + 68L * batteries + 80L * dutyControllers + 104L * pistons + 40L * pistonClutches + 32L * spools + 56L * gasPistons + 56L * injectors + 100L * films + 120L * liquidInjectors + 28L * solenoids + 40L * stops + 32L * needles + 40L * needleDrivers + 104L * dctControllers + 208L * atControllers + 12L * atRoutes + 28L * liquidFeeds + 52L * liquidTanks + 24L * liquidReturns + 148L * fuelVolumes + 40L * fuelChambers + 24L * asset.Inputs.Count + 33L * asset.Checks.Count + 32;
@@ -276,7 +277,17 @@ public static class AssetCodec
             }
         for(int i=0;i<asset.Components.Count;++i)
             if(asset.Components[i].FuelDuct is { } duct)
-            {writer.Write(i);writer.Write(duct.Cells.Count);Quantity(duct.Area);Quantity(duct.LinearResistance);Quantity(duct.QuadraticResistance);Quantity(duct.FluidHeatFraction);foreach(uint cell in duct.Cells)writer.Write(cell);}
+            {
+                writer.Write(i);
+                writer.Write(duct.Cells.Count);
+                if (duct.FaceAreas is { } areas)
+                    foreach (var area in areas) Quantity(area);
+                else Quantity(duct.Area);
+                Quantity(duct.LinearResistance);
+                Quantity(duct.QuadraticResistance);
+                Quantity(duct.FluidHeatFraction);
+                foreach (uint cell in duct.Cells) writer.Write(cell);
+            }
         for(int i=0;i<asset.Components.Count;++i)
             if(asset.Components[i].CompressibleNozzle is {} n)
             {writer.Write(i);Quantity(n.Area);writer.Write(n.DischargeCoefficient);writer.Write((int)n.PhaseModel);Quantity(n.WallKineticFraction);writer.Write(n.Needle?.NeedleNode??0);Quantity(n.Needle?.ClosedPosition??default);Quantity(n.Needle?.FullOpenPosition??default);}
@@ -375,7 +386,10 @@ public static class AssetCodec
             int fuelPipes = cs.Count(c => c.Kind == ComponentKind.FuelInertialPipe);
             int nozzles=cs.Count(c=>c.Kind==ComponentKind.CompressibleFuelNozzle);
             if(version<38&&nozzles!=0)throw new AssetFormatException("Compressible fuel nozzles require version 38.");
-            int ducts = cs.Count(c => c.Kind is ComponentKind.EquilibriumFuelDuct or ComponentKind.RelaxingFuelDuct);
+            int straightDucts = cs.Count(c => c.Kind is ComponentKind.EquilibriumFuelDuct or ComponentKind.RelaxingFuelDuct);
+            int resolvedNozzles = cs.Count(c => c.Kind == ComponentKind.RelaxingFuelNozzle);
+            if (version < 42 && resolvedNozzles != 0) throw new AssetFormatException("Resolved fuel nozzles require version 42.");
+            int ducts = straightDucts + resolvedNozzles;
             bool relaxingBoundary=cs.Any(c =>
                 c.Kind==ComponentKind.CompressibleFuelChamber && ns.Any(n=>n.Id==c.NodeB&&n.Domain==Domain.RelaxingFuel) ||
                 c.Kind==ComponentKind.CompressibleFuelNozzle && ns.Any(n=>(n.Id==c.NodeA||n.Id==c.NodeB)&&n.Domain==Domain.RelaxingFuel));
@@ -388,7 +402,8 @@ public static class AssetCodec
             if (version < 33 && (fuelChambers != 0 || cs.Any(c => c.Kind == ComponentKind.FuelCheckValve)))
                 throw new AssetFormatException("Moving fuel chambers and check valves require version 33.");
             long extra = stream.Length - tableStart - (declaredTableBytes + 148L * fuelVolumes + 12L * compressible + 40L * fuelChambers + 12L * finiteFilms + 52L * discharges + 88L * fuelPipes + 68L * nozzles + 20L * relaxing);
-            if (ducts == 0 ? extra != 0 : extra < 60L * ducts || extra > 152L * ducts)
+            if (extra < 60L * straightDucts + 72L * resolvedNozzles ||
+                extra > 152L * straightDucts + 440L * resolvedNozzles)
                 throw new AssetFormatException("Asset length does not match its counts and bounded fuel records.");
             if (version < 32 && cs.Any(c => c.Kind is ComponentKind.FuelRestriction or ComponentKind.FuelHeatLink))
                 throw new AssetFormatException("Equilibrium fuel links require version 32.");
@@ -795,9 +810,29 @@ public static class AssetCodec
             }
             for(int i=0;i<ducts;++i)
             {
-                int index=reader.ReadInt32();if(index<0||index>=components||cs[index].Kind is not (ComponentKind.EquilibriumFuelDuct or ComponentKind.RelaxingFuelDuct)||cs[index].FuelDuct is not null)throw new AssetFormatException("Duct record must reference a distinct equilibrium fuel duct.");
-                int count=Count(24,1);var area=Quantity();var linear=Quantity();var quadratic=Quantity();var fraction=Quantity();var cells=new uint[count];for(int j=0;j<count;++j)cells[j]=reader.ReadUInt32();
-                cs[index]=cs[index] with{FuelDuct=new(){Cells=Array.AsReadOnly(cells),Area=area,LinearResistance=linear,QuadraticResistance=quadratic,FluidHeatFraction=fraction}};
+                int index = reader.ReadInt32();
+                if (index < 0 || index >= components || cs[index].FuelDuct is not null ||
+                    cs[index].Kind is not (ComponentKind.EquilibriumFuelDuct or ComponentKind.RelaxingFuelDuct or ComponentKind.RelaxingFuelNozzle))
+                    throw new AssetFormatException("Each passage record must reference a distinct fuel duct or resolved nozzle.");
+                int count = Count(24, 1);
+                Quantity area = default;
+                Quantity[]? areas = null;
+                if (cs[index].Kind == ComponentKind.RelaxingFuelNozzle)
+                {
+                    areas = new Quantity[count + 1];
+                    for (int j = 0; j < areas.Length; ++j) areas[j] = Quantity();
+                }
+                else area = Quantity();
+                var linear = Quantity();
+                var quadratic = Quantity();
+                var fraction = Quantity();
+                var cells = new uint[count];
+                for (int j = 0; j < count; ++j) cells[j] = reader.ReadUInt32();
+                cs[index] = cs[index] with { FuelDuct = new()
+                {
+                    Cells = cells, Area = area, FaceAreas = areas, LinearResistance = linear,
+                    QuadraticResistance = quadratic, FluidHeatFraction = fraction
+                } };
             }
             for(int i=0;i<nozzles;++i)
             {

@@ -31,7 +31,7 @@ flowchart LR
 | Document | De quoi il s'agit |
 |---|---|
 | [API agent](AGENT_API.fr.md) | Outils MCP, révisions, erreurs et la séquence d'opérations |
-| [Format d'asset](ASSET_FORMAT.fr.md) | `.powerasset` v41 et les lecteurs de v1 à v40 |
+| [Format d'asset](ASSET_FORMAT.fr.md) | `.powerasset` v42 et les lecteurs de v1 à v41 |
 | [Décharge de carburant à titre figé et récepteurs finis](FUEL_DISCHARGE.fr.md) | Étranglement à titre figé, déplacement liquide fini et combustion avec pompe/aiguille physiques |
 | [Quantité de mouvement d'une ligne finie de carburant liquide](FUEL_INERTIAL_PIPE.fr.md) | Inventaire liquide fini, débit dynamique, mélange thermique et travail conservatif |
 | [Conduites de carburant compressible à l’équilibre](EQUILIBRIUM_FUEL_DUCT.fr.md) | Transport diphasique compressible conservatif et acoustique d’équilibre |
@@ -40,6 +40,7 @@ flowchart LR
 | [Transit de carburant à l’équilibre dans les buses](EQUILIBRIUM_FUEL_NOZZLE.fr.md) | Vaporisation à l’équilibre, flux critique global et aiguille réelle |
 | [Relaxation de phase du carburant à vitesse finie](RELAXING_FUEL.fr.md) | Titre de vapeur indépendant, changement de phase fini et transport conservatif |
 | [Pompes à carburant relaxant et dosage à phase gelée](RELAXING_FUEL_BOUNDARIES.fr.md) | Réservoirs à relaxation finie, travail réversible et dosage conservatif de vapeur gelée |
+| [Temps de séjour du carburant dans une buse à section variable](RELAXING_FUEL_NOZZLE.fr.md) | Une buse fixe permet un écoulement dans les deux sens. Chaque cellule suit la masse de vapeur et le temps moyen depuis l’entrée du carburant par l’une des extrémités. |
 | [Référence de quantité de mouvement à l'entrée liquide](LIQUID_COLUMN.fr.md) | Inertie d'entrée monophasique, chaleur de friction et quantité de mouvement au second ordre vérifiée |
 | [Frontière Zig native](NATIVE_ZIG.fr.md) | Les prototypes Zig archivés et l'ABI versionnée |
 

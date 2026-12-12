@@ -42,7 +42,7 @@ Windows utilise la même commande `dotnet` et un chemin absolu vers la DLL. Une 
 
 ## Outils et résultats
 
-Dans l'API agent version 0.46.0, `get_example_model` accepte un `name` optionnel, avec `electrothermal` par défaut. `get_capabilities.examples` liste les 67 exemples disponibles, dont les modèles à réservoir fini et recirculation. CLI `list-labs` retourne les 68 laboratoires en JSON [`power.laboratory_catalog.v1`](../schemas/power.laboratory_catalog.v1.schema.json) ; `thermal-network` est réservé au CLI par conception. Les capacités annoncent aussi composants, fidélité, limites du solveur et bornes d'entrée. Les exports utilisent `power.asset.v41`, avec lecteurs v1-v40 conservés. Validation et création de session retournent les canaux et unités. Des KPI de laboratoire réussis ne constituent pas un groupe motopropulseur complet ou calibré.
+Dans l'API agent version 0.47.0, `get_example_model` accepte un `name` optionnel, avec `electrothermal` par défaut. `get_capabilities.examples` liste les 68 exemples disponibles, dont les modèles à réservoir fini et recirculation. CLI `list-labs` retourne les 69 laboratoires en JSON [`power.laboratory_catalog.v1`](../schemas/power.laboratory_catalog.v1.schema.json) ; `thermal-network` est réservé au CLI par conception. Les capacités annoncent aussi composants, fidélité, limites du solveur et bornes d'entrée. Les exports utilisent `power.asset.v42`, avec lecteurs v1-v41 conservés. Validation et création de session retournent les canaux et unités. Des KPI de laboratoire réussis ne constituent pas un groupe motopropulseur complet ou calibré.
 
 | Outil | Rôle |
 |---|---|
@@ -292,7 +292,7 @@ Les rapports conservent la pression de ligne/chambre, la course, la capacité de
 
 `at_controller` accepte un rapport demandé entier dans [-1,4] ; zéro désigne le point mort. Il commande cinq paires de vannes de remplissage/vidange et le verrouillage facultatif du convertisseur. L'ordre est entrée du porte-satellites, petit soleil, grand soleil, frein du porte-satellites, frein du grand soleil, puis verrouillage.
 
-Les exemples `controlled-hydraulic-ravigneaux` et `controlled-fired-hydraulic-ravigneaux` utilisent le canal 900 et l'ID 1400. Ils conservent 99 et 122 états déclarés dans la limite inchangée de 128. Le format v41 conserve routes, gains et horloges et lit v1-v40.
+Les exemples `controlled-hydraulic-ravigneaux` et `controlled-fired-hydraulic-ravigneaux` utilisent le canal 900 et l'ID 1400. Ils conservent 99 et 122 états déclarés dans la limite inchangée de 128. Le format v42 conserve routes, gains et horloges et lit v1-v41.
 
 Ces commandes sont expérimentales et les paramètres restent `unverified`. Coordination du couple ECU, capteurs/vannes détaillés, défauts véhicule complets et calibration OEM restent à réaliser. Les contrôles gérés et Standard ne valident pas Unity Editor/Play/Player/IL2CPP réel.
 
@@ -302,7 +302,7 @@ Ces commandes sont expérimentales et les paramètres restent `unverified`. Coor
 
 `liquid_rail_feed` associe un injecteur liquide à une pompe volumétrique existante et à une frontière matière/thermique explicite. Le nœud de sortie hydraulique doit correspondre à la compliance et à la pression absolue initiale de la rampe. Pompe et injecteur possèdent ce nœud ; les autres chemins fluides non suivis sont rejetés.
 
-Le format v41 conserve les liens et la température source et lit v1-v40. Échange analytique arbre/pression, raffinement ODE simultané indépendant, mélange calorique, bilans masse/carburant/énergie/volume, retour inverse et rollback complet ont des contrôles séparés.
+Le format v42 conserve les liens et la température source et lit v1-v41. Échange analytique arbre/pression, raffinement ODE simultané indépendant, mélange calorique, bilans masse/carburant/énergie/volume, retour inverse et rollback complet ont des contrôles séparés.
 
 Réservoir rigide mélangé, liquide incompressible et gaz idéal. Ballottement/forme hydrostatique, thermodynamique des mélanges réels, cavitation, cartes pompe/vanne mesurées, calibration OEM et Unity Editor/Play/Player/IL2CPP réel restent ouverts. Paramètres `unverified`.
 
@@ -417,3 +417,11 @@ Un `compressible_fuel_chamber` peut imposer le volume d’un réservoir `relaxin
 Exécuter `relaxing-fuel-chamber` ou `relaxing-pump-needle`. Observer volume et travail, titres réel et d’équilibre, entropie de phase, `total_vapor_delivered`, inventaires des ports et résidu global de vapeur. Les essais comparent adiabatiques pures, quadrature de pression indépendante à titre fixe, travail infinitésimal, cycle réversible et ODE indépendante d’arbre à vapeur idéale. Raffinement couplé, temps de source des réservoirs partagés, bilans complets, annulation, retour arrière, branches, allocations, rejeu portable et MCP réel sont vérifiés séparément. Les valeurs figurent dans les preuves de validation.
 
 [Pompes à carburant relaxant et dosage à phase gelée](RELAXING_FUEL_BOUNDARIES.fr.md)
+
+## Temps de séjour du carburant dans une buse à section variable
+
+Avec `relaxing_fuel_nozzle`, utilisez `relaxing_fuel` pour les réservoirs et les cellules. Indiquez une valeur de plus dans `face_areas` que dans `cells`, de A vers B. Omettez `area`. La géométrie est fixe. Une aiguille séparée peut doser le débit d’un réservoir relié.
+
+Lancez `relaxing-fuel-nozzle`. Lisez `mean_residence_time` en secondes dans les cellules internes. Le carburant initial part de zéro. Le carburant entrant part de zéro au milieu du sous-pas. La moyenne pondérée par la masse utilise le débit massique net sans suivre les gouttes individuelles.
+
+[Temps de séjour du carburant dans une buse à section variable](RELAXING_FUEL_NOZZLE.fr.md)

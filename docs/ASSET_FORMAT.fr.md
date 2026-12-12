@@ -14,7 +14,25 @@ flowchart LR
     UNI --> RE[Décoder, recompiler, vérifier l'empreinte]
 ```
 
-## Version actuelle 41
+## Version actuelle 42
+
+L’enregistrement contient l’indice du composant, le nombre de cellules, les sections ordonnées, les deux résistances, la fraction de chaleur du fluide et les identifiants ordonnés des cellules. Chaque section porte son unité.
+
+| `power.asset.v42` | `relaxing_fuel_nozzle` |
+|---|---|
+| component_kind | 53 |
+| fingerprint_tag | 47 |
+| cells | N = 1..24 |
+| face_areas | N + 1 |
+| record_bytes | 56 + 16 × N |
+| reported_states | 13 + N (+ 8 × N `relaxing_fuel`) |
+| output_field | 123 mean_residence_time |
+| unit | 55 Second |
+| retained_asset_readers | power.asset.v1..v41 |
+
+[Temps de séjour du carburant dans une buse à section variable](RELAXING_FUEL_NOZZLE.fr.md)
+
+## Version conservée 41
 
 Un `compressible_fuel_chamber` peut imposer le volume d’un réservoir `relaxing_fuel`. Le travail réversible de l’arbre conserve le titre massique de vapeur ; la relaxation chimique est une source séparée conservant l’énergie. Un `compressible_fuel_nozzle` relie deux réservoirs relaxants avec `phase_mode` réglé sur `frozen`, transportant masse totale, vapeur et enthalpie d’arrêt. Bobine, ressort et butée réels peuvent régler l’ouverture par une aiguille physique.
 

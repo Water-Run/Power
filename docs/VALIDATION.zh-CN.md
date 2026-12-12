@@ -2,6 +2,44 @@
 
 [English](VALIDATION.md) · **简体中文** · [Français](VALIDATION.fr.md) · [Русский](VALIDATION.ru.md) · [日本語](VALIDATION.ja.md) · [한국어](VALIDATION.ko.md) · [Deutsch](VALIDATION.de.md) · [Español](VALIDATION.es.md) · [Italiano](VALIDATION.it.md) · [Português](VALIDATION.pt-BR.md)
 
+## 2026-12-12 · 变截面喷嘴内的燃料停留时间
+
+固定喷嘴允许燃料双向流动。每个单元记录蒸汽质量，以及燃料从任一端进入后的平均停留时间。 [几何与停留时间](RELAXING_FUEL_NOZZLE.zh-CN.md)
+
+| ID | win-x64 · .NET 10.0.12 |
+|---|---|
+| scope | `resolved nozzle` |
+| managed_checks | 12/12 |
+| schema_laboratories | 69/69 |
+| schema_negative_cases | 15/15 |
+| agent_examples | 68 |
+| api | 0.47.0 |
+| asset | power.asset.v42 |
+| v41_fixture_sha256 | 88c2957e6b3492c34afc7fc9b933ccc9ee708471064785a5c0b70ae44814ab52 |
+| calibration | unverified |
+| Unity Editor/Play/Player/IL2CPP | unverified |
+| model_fingerprint | f562a77cee288dbe |
+| source_sha256 | ba2077e10592d7ac75213936ab87cb9c1be8d2c5f4a5b005dd8fc6c5f8ce6172 |
+| replay_boundaries | 11/11 |
+| final_state_hash | 980c3e6cc900a0be |
+| KPIs | 9/9 |
+| energy_residual | 0 J |
+| mass_residual | 6.452008777913616e-23 kg |
+| vapor_mass_residual | 4.4435108530582955e-23 kg |
+| mean_residence_time (100, 105) | 3.339800169865504e-05, 3.999999999999806e-05 s |
+| A(z) = A0 exp(k z) | k = −12 m⁻¹, u = 50 m/s, γ = 1.4, Δp / p0 = exp(−γ k u t) − 1 |
+| N, step_ns | (4, 200), (6, 100), (10, 50) |
+| abs(Δp / Δp_exact − 1), t = 200 ns | 0.00751648, 0.00336205, 0.00121933 |
+| step_ns | 2000, 1000, 500, 250 |
+| abs(Δmean_residence_time), step_ref = 25 ns | 6.51807e-10, 3.08213e-10, 1.41695e-10, 6.46355e-11 s |
+| abs(Δvapor_mass_fraction), step_ref = 25 ns | 2.00504e-5, 1.07245e-5, 5.24880e-6, 2.47597e-6 |
+| T0 | 313 K |
+| T | 333 K, 353 K |
+| p_sat / p_Antoine − 1 | −0.01285007, −0.03005452 |
+| Δh / Δh_Majer − 1 | 0.00021273, 0.00340787 |
+
+`artifacts/reports/relaxing-fuel-nozzle.json` · `artifacts/reports/resolved-nozzle-verification.log`
+
 ## 2026-11-17: 相变弛豫燃料泵与冻结相态计量
 
 `compressible_fuel_chamber` 可以控制 `relaxing_fuel` 储腔的体积。可逆轴功保持蒸气质量分数不变，化学弛豫作为独立的能量守恒源项处理。`compressible_fuel_nozzle` 在 `phase_mode` 为 `frozen` 时连接两个弛豫储腔，同时输运总质量、蒸气质量与滞止焓；实际电磁线圈、弹簧和行程限位可通过物理针阀计量开度。

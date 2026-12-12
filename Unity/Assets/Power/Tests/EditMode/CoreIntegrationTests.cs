@@ -78,6 +78,7 @@ namespace Power.Studio.Tests
         [TestCase("FiredResolvedRavigneauxConverter")]
         [TestCase("RavigneauxTransmission")]
         [TestCase("FiredRavigneauxConverter")]
+        [TestCase("RelaxingFuelNozzle")]
         public void ScriptedImportPreservesPortablePayloadAndReplay(string resource)
         {
             var imported = Resources.Load<PowerModelAsset>(resource);

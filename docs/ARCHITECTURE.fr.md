@@ -249,7 +249,7 @@ L'[assemblage d'actionnement AT](AT_HYDRAULIC_ACTUATION.fr.md) abaisse 1..6 cibl
 
 `at_controller` accepte un rapport demandé entier dans [-1,4] ; zéro désigne le point mort. Il commande cinq paires de vannes de remplissage/vidange et le verrouillage facultatif du convertisseur. L'ordre est entrée du porte-satellites, petit soleil, grand soleil, frein du porte-satellites, frein du grand soleil, puis verrouillage.
 
-Les exemples `controlled-hydraulic-ravigneaux` et `controlled-fired-hydraulic-ravigneaux` utilisent le canal 900 et l'ID 1400. Ils conservent 99 et 122 états déclarés dans la limite inchangée de 128. Le format v41 conserve routes, gains et horloges et lit v1-v40.
+Les exemples `controlled-hydraulic-ravigneaux` et `controlled-fired-hydraulic-ravigneaux` utilisent le canal 900 et l'ID 1400. Ils conservent 99 et 122 états déclarés dans la limite inchangée de 128. Le format v42 conserve routes, gains et horloges et lit v1-v41.
 
 Ces commandes sont expérimentales et les paramètres restent `unverified`. Coordination du couple ECU, capteurs/vannes détaillés, défauts véhicule complets et calibration OEM restent à réaliser. Les contrôles gérés et Standard ne valident pas Unity Editor/Play/Player/IL2CPP réel.
 
@@ -259,7 +259,7 @@ Ces commandes sont expérimentales et les paramètres restent `unverified`. Coor
 
 `liquid_rail_feed` associe un injecteur liquide à une pompe volumétrique existante et à une frontière matière/thermique explicite. Le nœud de sortie hydraulique doit correspondre à la compliance et à la pression absolue initiale de la rampe. Pompe et injecteur possèdent ce nœud ; les autres chemins fluides non suivis sont rejetés.
 
-Le format v41 conserve les liens et la température source et lit v1-v40. Échange analytique arbre/pression, raffinement ODE simultané indépendant, mélange calorique, bilans masse/carburant/énergie/volume, retour inverse et rollback complet ont des contrôles séparés.
+Le format v42 conserve les liens et la température source et lit v1-v41. Échange analytique arbre/pression, raffinement ODE simultané indépendant, mélange calorique, bilans masse/carburant/énergie/volume, retour inverse et rollback complet ont des contrôles séparés.
 
 Réservoir rigide mélangé, liquide incompressible et gaz idéal. Ballottement/forme hydrostatique, thermodynamique des mélanges réels, cavitation, cartes pompe/vanne mesurées, calibration OEM et Unity Editor/Play/Player/IL2CPP réel restent ouverts. Paramètres `unverified`.
 
@@ -368,3 +368,11 @@ Un `compressible_fuel_chamber` peut imposer le volume d’un réservoir `relaxin
 La relation d’entropie à titre fixe détermine pression et température après variation de volume. Le travail inclut l’énergie froide de compression liquide et utilise des fonctions incrémentales stables pour les petits mouvements. Le même travail discret produit le couple d’arbre. Chaque intervalle global applique une fois la source de chaque nœud autour du transport conservatif par conduit et buse gelée. Le CFL et une fraction de 0.02 du plus petit inventaire de port bornent les intervalles, limités à 4096. Travail mécanique et source restent séparés. Le transport couplé est du premier ordre et exige un raffinement temporel.
 
 [Pompes à carburant relaxant et dosage à phase gelée](RELAXING_FUEL_BOUNDARIES.fr.md)
+
+## Temps de séjour du carburant dans une buse à section variable
+
+Une buse fixe permet un écoulement dans les deux sens. Chaque cellule suit la masse de vapeur et le temps moyen depuis l’entrée du carburant par l’une des extrémités.
+
+Le modèle quasi unidimensionnel suppose une section progressive, une paroi fixe et une vitesse, une pression et une température communes aux phases. Les flux utilisent les vitesses d’onde locales à composition figée. Le pas dépend de la borne acoustique du fluide et de la plus grande section. Au repos, la pression équilibre les forces de paroi. Le frottement utilise la section moyenne et les poids volumiques. Le transport du premier ordre diffuse les fronts. Affinez le pas et le maillage.
+
+[Temps de séjour du carburant dans une buse à section variable](RELAXING_FUEL_NOZZLE.fr.md)

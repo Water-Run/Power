@@ -218,6 +218,9 @@
           },
           {
             "$ref": "#/$defs/relaxing_fuel_duct"
+        },
+        {
+          "$ref": "#/$defs/relaxing_fuel_nozzle"
           }
         ]
       },
@@ -993,7 +996,8 @@
             "vapor_mass_residual",
             "vapor_mass_at_a",
             "vapor_mass_at_b",
-            "total_vapor_delivered"
+            "total_vapor_delivered",
+            "mean_residence_time"
           ]
         },
         "min": {
@@ -9041,7 +9045,7 @@
         "heat_node",
         "parameters"
       ],
-      "description": "Conservative homogeneous-equilibrium fuel transport with explicit compressible fluid cells and finite stationary reservoirs. Cold compression energy, phase equilibrium and equilibrium sound speed share one thermodynamic potential.",
+      "description": "Constant-area passage with finite-rate phase relaxation and conservative vapor transport between two relaxing_fuel reservoirs.",
       "properties": {
         "id": {
           "$ref": "#/$defs/id"
@@ -9155,6 +9159,69 @@
               "items": {
                 "$ref": "#/$defs/id"
               }
+            }
+          }
+        }
+      }
+    },
+    "relaxing_fuel_nozzle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "node_a",
+        "node_b",
+        "heat_node",
+        "parameters"
+      ],
+      "description": "Bidirectional finite-rate nozzle with fixed face areas in A-to-B order. Each internal relaxing_fuel cell owns a volume and reports mean_residence_time in seconds. The compiler requires one more face than cells.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "relaxing_fuel_nozzle"
+        },
+        "node_a": {
+          "$ref": "#/$defs/id"
+        },
+        "node_b": {
+          "$ref": "#/$defs/id"
+        },
+        "heat_node": {
+          "$ref": "#/$defs/id"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cells",
+            "face_areas",
+            "linear_resistance",
+            "quadratic_resistance",
+            "fluid_heat_fraction"
+          ],
+          "properties": {
+            "cells": {
+              "$ref": "#/$defs/relaxing_fuel_duct/properties/parameters/properties/cells"
+            },
+            "face_areas": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 25,
+              "items": {
+                "$ref": "#/$defs/relaxing_fuel_duct/properties/parameters/properties/area"
+              }
+            },
+            "linear_resistance": {
+              "$ref": "#/$defs/relaxing_fuel_duct/properties/parameters/properties/linear_resistance"
+            },
+            "quadratic_resistance": {
+              "$ref": "#/$defs/relaxing_fuel_duct/properties/parameters/properties/quadratic_resistance"
+            },
+            "fluid_heat_fraction": {
+              "$ref": "#/$defs/relaxing_fuel_duct/properties/parameters/properties/fluid_heat_fraction"
             }
           }
         }

@@ -69,7 +69,7 @@ public sealed partial class CompiledModel
             Require(CompressibleCellOwner[a]<0&&CompressibleCellOwner[b]<0,DiagnosticCode.Connection,c.Id,"compressible_nozzle.ports","Use mixed finite reservoirs, not internal duct cells.");
             Require(CompressibleCompatible(CompressibleFuels[a],CompressibleFuels[b]),DiagnosticCode.Connection,c.Id,"compressible_nozzle.material","Both reservoirs require identical material, bulk modulus and heating value.");
             bool relaxing=CompressibleFuels[a].Relaxation is not null;
-            Require(!relaxing||d.PhaseModel==FuelDischargePhaseModel.Frozen,DiagnosticCode.Schema,c.Id,"compressible_nozzle.phase_mode","Relaxing reservoirs require frozen transit. Resolve finite nozzle residence explicitly before introducing transit phase conversion.");
+            Require(!relaxing||d.PhaseModel==FuelDischargePhaseModel.Frozen,DiagnosticCode.Schema,c.Id,"compressible_nozzle.phase_mode","Relaxing reservoirs require frozen transit. Use relaxing_fuel_nozzle with explicit cells and face areas for finite transit.");
             double area=Convert(d.Area,Unit.SquareMeter,c.Id,"compressible_nozzle.area"),fraction=Convert(d.WallKineticFraction,Unit.Fraction,c.Id,"compressible_nozzle.wall_kinetic_fraction");
             Require(area>0&&Numeric.Finite(d.DischargeCoefficient)&&d.DischargeCoefficient is >0 and <=1&&fraction is >=0 and <=1&&d.PhaseModel is FuelDischargePhaseModel.Frozen or FuelDischargePhaseModel.Equilibrium,
                 DiagnosticCode.Range,c.Id,"compressible_nozzle","Declare positive area, effective-area coefficient in (0,1], wall kinetic fraction in [0,1] and frozen or equilibrium transit explicitly.");

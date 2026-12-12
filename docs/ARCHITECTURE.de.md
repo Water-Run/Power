@@ -250,7 +250,7 @@ Die [Baugruppe der AT-Ansteuerung](AT_HYDRAULIC_ACTUATION.de.md) senkt 1..6 erkl
 
 `at_controller` akzeptiert einen ganzzahligen Sollgang in [-1,4]; null bedeutet Neutral. Er besitzt fünf Füll-/Ablassventilpaare und optional die Wandlerüberbrückung. Die Reihenfolge lautet Trägereingang, kleines Sonnenrad, großes Sonnenrad, Trägerbremse, große Sonnenradbremse, dann Überbrückung.
 
-`controlled-hydraulic-ravigneaux` und `controlled-fired-hydraulic-ravigneaux` verwenden Wunschkanal 900 und Regler-ID 1400. Sie behalten 99 und 122 gemeldete Zustände innerhalb der unveränderten Grenze 128. v41 speichert Routen, Verstärkungen und Uhren und liest v1-v40.
+`controlled-hydraulic-ravigneaux` und `controlled-fired-hydraulic-ravigneaux` verwenden Wunschkanal 900 und Regler-ID 1400. Sie behalten 99 und 122 gemeldete Zustände innerhalb der unveränderten Grenze 128. v42 speichert Routen, Verstärkungen und Uhren und liest v1-v41.
 
 Diese Regelung ist Forschung; Parameter bleiben `unverified`. ECU-Drehmomentkoordination, detaillierte Sensoren/Ventile, umfassende Fahrzeugfehler und OEM-Kalibrierung sind offen. Managed- und Standard-Prüfungen belegen keine tatsächliche Unity Editor/Play/Player/IL2CPP-Abnahme.
 
@@ -260,7 +260,7 @@ Diese Regelung ist Forschung; Parameter bleiben `unverified`. ECU-Drehmomentkoor
 
 `liquid_rail_feed` verbindet einen Flüssiginjektor mit einer bestehenden Verdrängerpumpe und expliziter Stoff-/Wärmegrenze. Der hydraulische Auslassknoten muss Schienenkompliance und anfänglichem Absolutdruck entsprechen. Pumpe und Injektor besitzen diesen Knoten; andere unbilanzierte Fluidpfade werden abgelehnt.
 
-v41 speichert Speiseverknüpfungen und Quellentemperatur und liest v1-v40. Analytischer Wellen-/Druckaustausch, unabhängige simultane ODE-Verfeinerung, Wärmemischung, Masse/Kraftstoff/Energie/Volumenbilanzen, Rückstrom und vollständiges rollback haben eigene Prüfungen.
+v42 speichert Speiseverknüpfungen und Quellentemperatur und liest v1-v41. Analytischer Wellen-/Druckaustausch, unabhängige simultane ODE-Verfeinerung, Wärmemischung, Masse/Kraftstoff/Energie/Volumenbilanzen, Rückstrom und vollständiges rollback haben eigene Prüfungen.
 
 Starrer gemischter Tank, inkompressible Flüssigkeit und ideales Gas. Schwappen/hydrostatische Form, Thermodynamik realer Gemische, Kavitation, gemessene Pumpen/Ventilkennfelder, OEM-Kalibrierung und echte Unity Editor/Play/Player/IL2CPP bleiben offen. Parameter `unverified`.
 
@@ -369,3 +369,11 @@ Ein `compressible_fuel_chamber` kann das Volumen eines `relaxing_fuel`-Behälter
 Die Entropiebeziehung bei festem Anteil bestimmt Druck und Temperatur nach der Volumenänderung. Die Arbeit enthält kalte Flüssigkeitskompression und nutzt stabile Inkrementfunktionen für kleine Bewegungen. Dieselbe diskrete Arbeit treibt das Wellenmoment. Jedes globale Intervall wendet die Phasenquelle jedes Knotens einmal um den konservativen Kanal- und eingefrorenen Düsentransport an. Kanal-CFL und 0.02 des kleineren Portinventars begrenzen Intervalle; höchstens 4096 sind erlaubt. Mechanische Arbeit und Quelle bleiben getrennt. Gekoppelter Transport bleibt erster Ordnung und benötigt zeitliche Verfeinerung.
 
 [Relaxierende Kraftstoffpumpen und Dosierung bei eingefrorener Phase](RELAXING_FUEL_BOUNDARIES.de.md)
+
+## Verweilzeit des Kraftstoffs in einer Düse mit variablem Querschnitt
+
+Eine feste Düse lässt Kraftstoff in beide Richtungen strömen. Jede Zelle erfasst die Dampfmasse und die mittlere Zeit seit dem Eintritt an einem der beiden Enden.
+
+Das quasi eindimensionale Modell setzt sanfte Querschnittsänderungen, feste Wände sowie gemeinsame Geschwindigkeit, Temperatur und gemeinsamen Druck der Phasen voraus. Die Flüsse nutzen lokale Wellengeschwindigkeiten bei fester Zusammensetzung. Die Schallgeschwindigkeitsgrenze und die größte Fläche begrenzen den Zeitschritt. In Ruhe gleicht der Druck die Wandkräfte aus. Die Reibung nutzt mittlere Zellflächen und Volumengewichte. Der Transport erster Ordnung verschmiert Fronten. Prüfen Sie feinere Zeitschritte und Gitter.
+
+[Verweilzeit des Kraftstoffs in einer Düse mit variablem Querschnitt](RELAXING_FUEL_NOZZLE.de.md)

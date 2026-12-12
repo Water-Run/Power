@@ -493,7 +493,7 @@ siguen separados de la realimentación y el control de la AT, y de la aceptació
 
 `at_controller` acepta una marcha solicitada entera en [-1,4]; cero es punto muerto. Controla cinco pares de válvulas de llenado/vaciado y el bloqueo opcional del convertidor. El orden es entrada del portasatélites, solar pequeño, solar grande, freno del portasatélites, freno del solar grande y bloqueo.
 
-`controlled-hydraulic-ravigneaux` y `controlled-fired-hydraulic-ravigneaux` usan canal 900 e ID 1400. Conservan 99 y 122 estados declarados dentro del límite sin cambios de 128. v41 conserva rutas, ganancias y relojes y lee v1-v40.
+`controlled-hydraulic-ravigneaux` y `controlled-fired-hydraulic-ravigneaux` usan canal 900 e ID 1400. Conservan 99 y 122 estados declarados dentro del límite sin cambios de 128. v42 conserva rutas, ganancias y relojes y lee v1-v41.
 
 Son controles de investigación y los parámetros siguen `unverified`. Coordinación de par ECU, sensores/válvulas detallados, fallos completos del vehículo y calibración OEM siguen pendientes. Las pruebas managed y Standard no acreditan Unity Editor/Play/Player/IL2CPP real.
 
@@ -503,7 +503,7 @@ Son controles de investigación y los parámetros siguen `unverified`. Coordinac
 
 `liquid_rail_feed` asocia un inyector líquido con una bomba de desplazamiento existente y una frontera explícita de materia/calor. El nodo de salida hidráulica debe coincidir con la compliancia y presión absoluta inicial del raíl. Bomba e inyector poseen ese nodo; otras rutas fluidas no contabilizadas se rechazan.
 
-v41 conserva enlaces y temperatura de fuente y lee v1-v40. Intercambio analítico eje/presión, refinamiento ODE simultáneo independiente, mezcla térmica, balances masa/combustible/energía/volumen, retorno y rollback completo tienen verificaciones separadas.
+v42 conserva enlaces y temperatura de fuente y lee v1-v41. Intercambio analítico eje/presión, refinamiento ODE simultáneo independiente, mezcla térmica, balances masa/combustible/energía/volumen, retorno y rollback completo tienen verificaciones separadas.
 
 Tanque rígido mezclado, líquido incompresible y gas ideal. Oleaje/forma hidrostática, termodinámica de mezclas reales, cavitación, mapas medidos de bomba/válvula, calibración OEM y Unity Editor/Play/Player/IL2CPP real siguen abiertos. Parámetros `unverified`.
 
@@ -612,3 +612,11 @@ Un `compressible_fuel_chamber` puede controlar el volumen de un depósito `relax
 La relación de entropía a fracción fija determina presión y temperatura tras cambiar el volumen. El trabajo incluye compresión fría del líquido y funciones incrementales estables para movimientos pequeños. El mismo trabajo discreto genera el par del eje. Cada intervalo global aplica una vez la fuente de cada nodo alrededor del transporte conservativo por conducto y tobera congelada. CFL y 0.02 del menor inventario de puerto limitan los intervalos, con máximo de 4096. Trabajo y fuente se separan. El transporte acoplado sigue siendo de primer orden y requiere refinamiento temporal.
 
 [Bombas de combustible con relajación y dosificación congelada](RELAXING_FUEL_BOUNDARIES.es.md)
+
+## Tiempo de residencia del combustible en una tobera de sección variable
+
+La tobera fija admite flujo en ambos sentidos. Cada celda registra la masa de vapor y el tiempo medio desde la entrada del combustible por cualquiera de los extremos.
+
+El modelo cuasiunidimensional supone cambios suaves de sección, pared fija y velocidad, presión y temperatura comunes a las fases. Los flujos usan velocidades de onda locales con composición congelada. El límite acústico del material y la mayor sección limitan el paso. En reposo la presión equilibra las fuerzas de pared. La fricción usa el área media y pesos por volumen. El transporte de primer orden difumina los frentes. Compruebe el refinamiento de tiempo y malla.
+
+[Tiempo de residencia del combustible en una tobera de sección variable](RELAXING_FUEL_NOZZLE.es.md)

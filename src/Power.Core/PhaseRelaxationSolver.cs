@@ -15,7 +15,7 @@ public sealed partial class Simulation
             {
                 double speed=0,volume=double.PositiveInfinity;
                 foreach(int slot in duct.Ports){speed=Math.Max(speed,Math.Abs(state.Momentum[slot]/state.Mass[slot])+_model.CompressibleFuels[slot].Law.AcousticSpeedBoundMetersPerSecond);volume=Math.Min(volume,_model.CompressibleVolume(state,slot));}
-                h=Math.Min(h,.2*volume/(duct.Area*speed));
+                h=Math.Min(h,.2*volume/(duct.MaxArea*speed));
             }
             if(_model.HasRelaxingFuelBoundaries&&_compressibleNozzles is not null)
             {

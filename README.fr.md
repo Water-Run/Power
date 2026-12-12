@@ -19,7 +19,7 @@ flowchart LR
     end
     cli["Power.Cli — expériences sans interface"]
     mcp["Power.Mcp — 12 outils MCP sur stdio"]
-    assets["Power.Assets — .powerasset v41"]
+    assets["Power.Assets — .powerasset v42"]
     unity["Studio Unity 6.6 — laboratoires 3D"]
 
     model --> core
@@ -119,7 +119,7 @@ Le service expose douze outils avec schémas d'entrée et de sortie :
 |---|---|
 | `get_capabilities` | Découvrir les modèles, les limites, les conventions de temps et de révision. Commencez ici. |
 | `get_model_schema` | JSON Schema 2020-12 pour `power.model.v1` |
-| `get_example_model` | Obtenir un modèle synthétique modifiable et son expérience (67 exemples) |
+| `get_example_model` | Obtenir un modèle synthétique modifiable et son expérience (68 exemples) |
 | `validate_model` | Valider un modèle sans l'exécuter ; diagnostics de réparation structurés |
 | `run_experiment` | Exécution sans interface bornée, avec rejeu par lots, KPI et provenance |
 | `export_model_asset` | Exporter un `.powerasset` portable |
@@ -147,7 +147,7 @@ Un graphe de recherche Ravigneaux à quatre plages ajoute des chemins planétair
 > [!NOTE]
 > Tous les paramètres d'exemple sont `unverified` — des valeurs de recherche, pas des mesures calibrées.
 
-Les laboratoires ci-dessous partagent leurs définitions entre imports JSON, CLI, MCP et Studio. Les exports utilisent `power.asset.v41`, avec conservation des lecteurs pour les assets antérieurs.
+Les laboratoires ci-dessous partagent leurs définitions entre imports JSON, CLI, MCP et Studio. Les exports utilisent `power.asset.v42`, avec conservation des lecteurs pour les assets antérieurs.
 
 La pompe du domaine carburant alimente désormais une aiguille physique et une décharge à titre figé dans un récepteur allumé à volume liquide fini. Les inventaires incluent changement de phase, travail de déplacement, énergie cinétique du jet et impulsion à la paroi immobile. [Décharge de carburant à titre figé et récepteurs finis](docs/FUEL_DISCHARGE.fr.md) [Pompe carburant diphasique entraînée par arbre](docs/FUEL_CHAMBER_PUMP.fr.md)
 
@@ -165,8 +165,10 @@ Un nœud `relaxing_fuel` possède un titre massique de vapeur indépendant. Liqu
 
 Un `compressible_fuel_chamber` peut imposer le volume d’un réservoir `relaxing_fuel`. Le travail réversible de l’arbre conserve le titre massique de vapeur ; la relaxation chimique est une source séparée conservant l’énergie. Un `compressible_fuel_nozzle` relie deux réservoirs relaxants avec `phase_mode` réglé sur `frozen`, transportant masse totale, vapeur et enthalpie d’arrêt. Bobine, ressort et butée réels peuvent régler l’ouverture par une aiguille physique. [Pompes à carburant relaxant et dosage à phase gelée](docs/RELAXING_FUEL_BOUNDARIES.fr.md)
 
+Une buse fixe permet un écoulement dans les deux sens. Chaque cellule suit la masse de vapeur et le temps moyen depuis l’entrée du carburant par l’une des extrémités. [Temps de séjour du carburant dans une buse à section variable](docs/RELAXING_FUEL_NOZZLE.fr.md)
+
 <details>
-<summary>Laboratoires disponibles (68)</summary>
+<summary>Laboratoires disponibles (69)</summary>
 
 | Nom d'exemple (`get_example_model`) | Laboratoire | Ce qu'il exerce |
 |---|---|---|
@@ -238,6 +240,7 @@ Un `compressible_fuel_chamber` peut imposer le volume d’un réservoir `relaxin
 | `relaxing-fuel-duct` | `assets/labs/relaxing-fuel-duct.power.json` | Titre de vapeur indépendant, changement de phase fini et transport conservatif |
 | `relaxing-fuel-chamber` | `assets/labs/relaxing-fuel-chamber.power.json` | Réservoirs à relaxation finie, travail réversible et dosage conservatif de vapeur gelée |
 | `relaxing-pump-needle` | `assets/labs/relaxing-pump-needle.power.json` | Réservoirs à relaxation finie, travail réversible et dosage conservatif de vapeur gelée |
+| `relaxing-fuel-nozzle` | `assets/labs/relaxing-fuel-nozzle.power.json` | Temps de séjour du carburant dans une buse à section variable |
 
 </details>
 

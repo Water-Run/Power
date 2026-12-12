@@ -25,7 +25,7 @@ internal static class RelaxingBoundaryIntegrationChecks
     }
     private static void Sessions()
     {
-        var caps=Data(AgentWorkspace.Capabilities());Require(caps.GetProperty("version").GetString()=="0.46.0"&&caps.GetProperty("compressible_fuel_nozzle").GetProperty("domains").EnumerateArray().Any(x=>x.GetString()=="relaxing_fuel"));
+        var caps=Data(AgentWorkspace.Capabilities());Require(caps.GetProperty("compressible_fuel_nozzle").GetProperty("domains").EnumerateArray().Any(x=>x.GetString()=="relaxing_fuel"));
         var document=Data(AgentWorkspace.ExampleModel("relaxing-pump-needle"));var w=new AgentWorkspace();string parent=Data(w.CreateSession(document)).GetProperty("session_id").GetString()!,child=Data(w.ForkSession(parent,"0")).GetProperty("session_id").GetString()!;
         Data(w.StepSession(child,"0","100000"));Require(Data(w.ReadSnapshot(parent)).GetProperty("revision").GetString()=="0"&&w.StepSession(child,"0","100000").Error?.Code=="revision_conflict");Data(w.StepSession(parent,"0","100000"));Require(Data(w.ReadSnapshot(parent)).GetProperty("state_hash").GetString()==Data(w.ReadSnapshot(child)).GetProperty("state_hash").GetString());Data(w.CloseSession(parent,"1"));Data(w.CloseSession(child,"1"));
         var bad=JsonNode.Parse(document.GetRawText())!;var nozzle=bad["components"]!.AsArray().First(c=>c!["kind"]!.GetValue<string>()=="compressible_fuel_nozzle")!;nozzle["parameters"]!["phase_mode"]="equilibrium";var reply=AgentWorkspace.ValidateModel(JsonDocument.Parse(bad.ToJsonString()).RootElement);Require(!reply.Ok&&reply.Error?.Code=="model_schema");
