@@ -17,7 +17,7 @@ O Power! tem um núcleo de simulação gerenciado, documentos de modelo comparti
 | Controles | PI de pressão amostrado, dose/fechamento da agulha, transição DCT escalonada e trocas AT por realimentação de pressão com confirmação física da trava | Coordenação de torque ECU/TCU, sensores, atuadores e tratamento de falhas |
 | Documentos e assets | 69 laboratórios JSON/CLI, 68 exemplos MCP, asset v42 e leitores v1-v41 | Edição/salvamento e coleções de modelos calibrados |
 | Agentes | Doze ferramentas MCP definidas por esquema; evidência compacta, verificações de revisão e diagnósticos acionáveis | Fluxos de trabalho completos para o escopo físico/de controle restante |
-| Unity | Importação de modelo, reprodução em ticks exatos, componentes 3D esquemáticos, controles, reinício e testes de ciclo de vida preparados | Aceitação real de Editor/Play, gráficos selecionáveis, edição/gravação de grafo e Player/IL2CPP |
+| Unity | Importação de modelo, reprodução em ticks exatos, componentes 3D esquemáticos, controles, reinício e testes de ciclo de vida preparados · Gráficos com seleção de canais | Editor / Play / Player / IL2CPP · Edição e gravação de grafos |
 | Acervo nativo | Protótipos de pesquisa Zig 0.15.2, ABI preservado e procedência original das fontes | Referência histórica; a migração gerenciada continua separada da funcionalidade completa |
 
 Core e Assets visam tanto `net10.0` quanto `netstandard2.1`; o Core não tem dependência de Unity, transporte, provedor de modelos nem de terceiros. Os scripts de Assets do Unity usam C# 9. O Unity carrega os assemblies Standard compilados pelo SDK externo; ele não compila código-fonte .NET 10/C# 14.
@@ -45,5 +45,5 @@ CLI `list-labs`, descoberta de exemplos MCP e verificação serial compartilham 
 1. Comparar a vazão e o tempo de mudança de fase com medições no bocal. Modelar o transporte das gotas e acoplá-lo a uma câmara de combustão compatível.
 2. Estenda o motor com controle de ignição, dinâmica de admissão/escape, perdas mecânicas e termoquímica mais rica. Conserve o objetivo completo do motor.
 3. Estender acionamento DCT e hidráulica planetária/AT medida, depois coordenar solicitações de torque e trocas ECU/TCU com os controladores DCT e AT amostrados existentes. Acrescentar sensores/atuadores medidos e falhas recuperáveis.
-4. Execute `unity-test` com o Editor fixado e depois obtenha evidência de Player/IL2CPP. Complete a seleção de canais, a edição de grafo e a gravação como recursos distintos.
+4. Verificar seleção de canais e reprodução no Editor com `unity-test` e depois testar Player/IL2CPP. A edição e a gravação de grafos continuam pendentes.
 5. Obtenha mapas medidos, dados OEM e orçamentos de incerteza para os dois powertrains alvo antes de declarar amostras calibradas ou prontidão de lançamento.

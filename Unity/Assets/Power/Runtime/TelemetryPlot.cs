@@ -2,56 +2,59 @@
 // Licensed under GPL-3.0-or-later with the Unity Linking Exception.
 // See COPYING.NOTICE, LICENSE, and UNITY-LINKING-EXCEPTION.md in the repository root.
 
+using System;
+using Power.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Power.Studio
 {
-    // Bounded view history. Physics and replay never depend on this display buffer.
     public sealed class TelemetryPlot : VisualElement
     {
-        private readonly float[] _motor = new float[500];
-        private readonly float[] _load = new float[500];
-        private int _head;
-        private int _count;
+        private readonly TelemetryHistory _history;
+        private int _primary;
+        private int _secondary = -1;
+        public int SampleCount => _history.Count;
+        public ulong SpanNanoseconds => SampleCount < 2 ? 0 : _history.TimeAt(SampleCount - 1) - _history.TimeAt(0);
 
-        public TelemetryPlot()
+        public TelemetryPlot(int columns)
         {
+            _history = new TelemetryHistory(columns);
             AddToClassList("telemetry-plot");
             pickingMode = PickingMode.Ignore;
             generateVisualContent += Draw;
         }
 
-        public void Push(float motorRpm, float loadRpm)
+        public void SelectColumns(int primary, int secondary)
         {
-            _motor[_head] = motorRpm;
-            _load[_head] = loadRpm;
-            _head = (_head + 1) % _motor.Length;
-            _count = Mathf.Min(_count + 1, _motor.Length);
+            if (primary < 0 || primary >= _history.Columns) throw new ArgumentOutOfRangeException(nameof(primary));
+            if (secondary < -1 || secondary >= _history.Columns) throw new ArgumentOutOfRangeException(nameof(secondary));
+            _primary = primary;
+            _secondary = secondary;
+            MarkDirtyRepaint();
+        }
+
+        public void Push(ulong time, Scalar[] values)
+        {
+            _history.Push(time, values);
             MarkDirtyRepaint();
         }
 
         public void ClearHistory()
         {
-            _head = 0;
-            _count = 0;
+            _history.Clear();
             MarkDirtyRepaint();
         }
 
+        public void Range(out double minimum, out double maximum) => _history.Range(_primary, _secondary, out minimum, out maximum);
+
         private void Draw(MeshGenerationContext context)
         {
-            if (_count < 2 || contentRect.width < 1 || contentRect.height < 1) return;
+            if (SampleCount < 2 || contentRect.width < 1 || contentRect.height <= 10) return;
             var painter = context.painter2D;
             float width = contentRect.width;
             float height = contentRect.height;
-            float maximum = 350;
-            float minimum = 0;
-            for (int i = 0; i < _count; ++i)
-            {
-                int at = (_head - _count + i + _motor.Length) % _motor.Length;
-                maximum = Mathf.Max(maximum, Mathf.Max(_motor[at], _load[at]) * 1.1f);
-                minimum = Mathf.Min(minimum, Mathf.Min(_motor[at], _load[at]) * 1.1f);
-            }
+            Range(out double minimum, out double maximum);
             painter.lineWidth = 1;
             painter.strokeColor = new Color(0.19f, 0.26f, 0.30f);
             for (int i = 1; i < 4; ++i)
@@ -61,19 +64,19 @@ namespace Power.Studio
                 painter.LineTo(new Vector2(width, height * i / 4));
                 painter.Stroke();
             }
-            DrawLine(_motor, new Color(0.45f, 0.94f, 0.75f));
-            DrawLine(_load, new Color(0.46f, 0.71f, 1));
+            DrawLine(_primary, new Color(0.45f, 0.94f, 0.75f));
+            if (_secondary >= 0) DrawLine(_secondary, new Color(0.46f, 0.71f, 1));
 
-            void DrawLine(float[] series, Color color)
+            void DrawLine(int column, Color color)
             {
                 painter.lineWidth = 2;
                 painter.strokeColor = color;
                 painter.BeginPath();
-                for (int i = 0; i < _count; ++i)
+                for (int i = 0; i < SampleCount; ++i)
                 {
-                    int at = (_head - _count + i + series.Length) % series.Length;
-                    var point = new Vector2(width * i / (_motor.Length - 1),
-                        height - 5 - (height - 10) * (series[at] - minimum) / (maximum - minimum));
+                    double value = _history.ValueAt(i, column);
+                    var point = new Vector2(width * (float)_history.TimeFraction(i),
+                        height - 5 - (height - 10) * (float)TelemetryHistory.Fraction(value, minimum, maximum));
                     if (i == 0) painter.MoveTo(point); else painter.LineTo(point);
                 }
                 painter.Stroke();

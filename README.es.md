@@ -94,6 +94,8 @@ dotnet src/Power.Cli/bin/Release/net10.0/Power.Cli.dll export assets/labs/electr
 
 El importador comprueba la integridad, recompila el modelo y verifica su huella — consulta el [formato de asset](docs/ASSET_FORMAT.es.md). Arrastra para orbitar y desplázate para hacer zoom. Cada `FixedUpdate` avanza como máximo 2 000 ticks completos: 20 ms para el modelo por defecto, 14 ms para el modelo térmico de 7 ms. La física no lee el `deltaTime` del render, así que los modelos con ticks muy finos no garantizan mantener el tiempo real.
 
+Elija una salida en **A** y, si lo desea, otra con la misma unidad en **B**. Al cambiar de canal se vuelven a trazar las últimas 500 muestras de pantalla según el tiempo simulado. Si un experimento guardado cabe en una actualización, la reproducción avanza un intervalo de muestreo por actualización.
+
 ## Verificación de Unity
 
 Las comprobaciones de Unity Editor y Play Mode son un punto de entrada separado. Configura `POWER_UNITY_EDITOR` con el ejecutable del editor y ejecuta:

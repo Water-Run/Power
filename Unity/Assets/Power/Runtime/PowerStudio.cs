@@ -60,11 +60,13 @@ namespace Power.Studio
         private GameObject _ui;
         private PanelSettings _panel;
         private Camera _camera;
-        private ulong _firstSpeed, _secondSpeed, _firstCurrent, _firstTemperature;
+        private ulong _firstCurrent, _firstTemperature;
+        private ChannelInfo _primary, _comparison;
+        private Label _plotRange;
         private Label _timeLabel;
         private Label _stateLabel;
-        private Label _motorLabel;
-        private Label _loadLabel;
+        private Label _primaryLabel;
+        private Label _comparisonLabel;
         private Label _currentLabel;
         private Label _temperatureLabel;
         private Label _balanceLabel;
@@ -109,9 +111,6 @@ namespace Power.Studio
                 _values = new Scalar[_asset.Model.OutputCount];
                 _asset.Model.CreateSimulation().ReadSnapshot(_values);
                 for (int i = 0; i < _values.Length; ++i) _valueIndices.Add(_values[i].Channel, i);
-                var speeds = _asset.Model.Channels.Where(c => !c.IsInput && c.Quantity == "speed").Select(c => c.Id).ToArray();
-                _firstSpeed = speeds.Length > 0 ? speeds[0] : 0;
-                _secondSpeed = speeds.Length > 1 ? speeds[1] : 0;
                 _firstCurrent = FirstOutput("current");
                 _firstTemperature = FirstOutput("temperature");
                 BuildWorld();
@@ -175,6 +174,7 @@ namespace Power.Studio
             _playback = _asset.CreatePlayback();
             _simulation = null;
             ReadCurrentSnapshot();
+            PlotSnapshot();
             RefreshInterface();
         }
 
@@ -194,7 +194,13 @@ namespace Power.Studio
             }
             ulong step = _asset.Model.StepNanoseconds;
             ulong delta = Math.Min(MaxPresentationTicks, Math.Max(1UL, PresentationStepNanoseconds / step)) * step;
-            if (_playback != null) delta = Math.Min(delta, _asset.DurationNanoseconds - _snapshot.TimeNanoseconds);
+            if (_playback != null)
+            {
+                // Short experiments would otherwise show only their initial and final points.
+                // Each presentation update still commits at most one bounded atomic batch.
+                if (_asset.DurationNanoseconds <= delta) delta = Math.Min(delta, _asset.SampleEveryNanoseconds);
+                delta = Math.Min(delta, _asset.DurationNanoseconds - _snapshot.TimeNanoseconds);
+            }
             var status = _playback != null ? _playback.Advance(delta) : _simulation.Step(delta);
             if (status != SimulationStatus.Ok)
             {
@@ -233,7 +239,106 @@ namespace Power.Studio
             }
         }
 
-        private void PlotSnapshot() => _plot.Push((float)(Output(_firstSpeed) * 30 / Math.PI), (float)(Output(_secondSpeed) * 30 / Math.PI));
+        private void PlotSnapshot() => _plot.Push(_snapshot.TimeNanoseconds, _values);
+
+        private static string Elapsed(ulong nanoseconds)
+        {
+            if (nanoseconds == 0) return "0 s";
+            if (nanoseconds < 1000) return nanoseconds + " ns";
+            if (nanoseconds < 1_000_000) return (nanoseconds / 1e3).ToString("G5", CultureInfo.InvariantCulture) + " µs";
+            if (nanoseconds < 1_000_000_000) return (nanoseconds / 1e6).ToString("G5", CultureInfo.InvariantCulture) + " ms";
+            return (nanoseconds / 1e9).ToString("G6", CultureInfo.InvariantCulture) + " s";
+        }
+
+        private static string PlotUnit(Unit unit) => unit switch
+        {
+            Unit.RadianPerSecond => "rpm", Unit.Second => "s", Unit.Kelvin => "K", Unit.Pascal => "Pa",
+            Unit.Volt => "V", Unit.Ampere => "A", Unit.Watt => "W", Unit.Joule => "J",
+            Unit.Kilogram => "kg", Unit.KilogramPerSecond => "kg/s", Unit.NewtonMeter => "N·m",
+            Unit.MeterPerSecond => "m/s", Unit.Meter => "m", Unit.Radian => "rad", Unit.Newton => "N",
+            Unit.CubicMeter => "m³", Unit.CubicMeterPerSecond => "m³/s", Unit.JoulePerKelvin => "J/K",
+            Unit.KilogramPerCubicMeter => "kg/m³", Unit.JoulePerKilogram => "J/kg",
+            Unit.NewtonSecond => "N·s", Unit.Coulomb => "C", Unit.Fraction => "fraction",
+            Unit.StateCode => "state", _ => unit.ToString()
+        };
+
+        private static string PlotValue(double value, Unit unit)
+        {
+            if (unit == Unit.RadianPerSecond) value *= 30 / Math.PI;
+            return value.ToString("G5", CultureInfo.InvariantCulture);
+        }
+
+        private void RefreshPlotLabels()
+        {
+            if (_plot.SampleCount == 0) return;
+            Unit unit = _primary.Unit;
+            string suffix = " " + PlotUnit(unit);
+            _primaryLabel.text = PlotValue(Output(_primary.Id), unit) + suffix;
+            _comparisonLabel.text = _comparison.Id == 0 ? "—" : PlotValue(Output(_comparison.Id), unit) + suffix;
+            _plot.Range(out double low, out double high);
+            _plotRange.text = PlotValue(low, unit) + " … " + PlotValue(high, unit) + suffix +
+                "   /   " + _plot.SampleCount + " samples   /   " + Elapsed(_plot.SpanNanoseconds);
+        }
+
+        private void BuildPlot(VisualElement telemetry)
+        {
+            var outputs = _asset.Model.Channels.Where(c => !c.IsInput).ToArray();
+            var row = Box(telemetry, "plot-controls");
+            _plot = new TelemetryPlot(_values.Length);
+            string Caption(ChannelInfo c) => c.ObjectId + " / " + c.Quantity.Replace('_', ' ') + " (" + PlotUnit(c.Unit) + ")";
+            var primary = new DropdownField { name = "plot-primary", choices = outputs.Select(Caption).ToList() };
+            var comparison = new DropdownField { name = "plot-comparison" };
+            Text(row, "A", "mint");
+            row.Add(primary);
+            Text(row, "B", "blue");
+            row.Add(comparison);
+            _plotRange = Text(row, "", "hint");
+            telemetry.Add(_plot);
+
+            var compatible = new List<ChannelInfo>();
+            void ShowSelection()
+            {
+                _plot.SelectColumns(_valueIndices[_primary.Id], _comparison.Id == 0 ? -1 : _valueIndices[_comparison.Id]);
+                primary.tooltip = Caption(_primary);
+                comparison.tooltip = _comparison.Id == 0 ? "Compare another output with the same unit" : Caption(_comparison);
+                RefreshPlotLabels();
+            }
+            void ChoosePrimary(int index, bool initial)
+            {
+                _primary = outputs[index];
+                compatible.Clear();
+                compatible.AddRange(outputs.Where(c => c.Unit == _primary.Unit && c.Id != _primary.Id));
+                var choices = new List<string> { "No comparison" };
+                choices.AddRange(compatible.Select(Caption));
+                comparison.choices = choices;
+                int previous = compatible.FindIndex(c => c.Id == _comparison.Id);
+                int selected = initial && compatible.Count > 0 ? 1 : previous + 1;
+                _comparison = selected == 0 ? default : compatible[selected - 1];
+                comparison.SetValueWithoutNotify(choices[selected]);
+                comparison.SetEnabled(compatible.Count != 0);
+                ShowSelection();
+            }
+
+            int first = Array.FindIndex(outputs, c => c.Id == Channels.Output(c.ObjectId, Field.MeanResidenceTime));
+            if (first < 0) first = Array.FindIndex(outputs, c => c.Quantity == "speed");
+            if (first < 0) first = Array.FindIndex(outputs, c => c.Unit == Unit.Kelvin);
+            if (first < 0) first = 0;
+            _comparison = default;
+            primary.SetValueWithoutNotify(primary.choices[first]);
+            ChoosePrimary(first, true);
+            primary.RegisterValueChangedCallback(evt =>
+            {
+                int index = primary.choices.IndexOf(evt.newValue);
+                if (index >= 0) ChoosePrimary(index, false);
+            });
+            comparison.RegisterValueChangedCallback(evt =>
+            {
+                int index = comparison.choices.IndexOf(evt.newValue);
+                if (index < 0) return;
+                _comparison = index == 0 ? default : compatible[index - 1];
+                ShowSelection();
+            });
+        }
 
         private void ChangeInput(ulong channel, string text)
         {
@@ -250,6 +355,7 @@ namespace Power.Studio
                 _simulation = simulation; _playback = null;
                 _inputValues[channel] = value; _outcome = "";
                 ReadCurrentSnapshot();
+                PlotSnapshot();
             }
             else _outcome = "INPUT REJECTED / " + status;
             RefreshInterface();
@@ -276,9 +382,8 @@ namespace Power.Studio
 
         private void RefreshInterface()
         {
-            _timeLabel.text = (_snapshot.TimeNanoseconds * 1e-9).ToString("000.00", CultureInfo.InvariantCulture) + " s";
-            _motorLabel.text = _firstSpeed == 0 ? "—" : (Output(_firstSpeed) * 30 / Math.PI).ToString("F1") + " rpm";
-            _loadLabel.text = _secondSpeed == 0 ? "—" : (Output(_secondSpeed) * 30 / Math.PI).ToString("F1") + " rpm";
+            _timeLabel.text = Elapsed(_snapshot.TimeNanoseconds);
+            RefreshPlotLabels();
             _currentLabel.text = _firstCurrent == 0 ? "—" : Output(_firstCurrent).ToString("F2") + " A";
             _temperatureLabel.text = _firstTemperature == 0 ? "—" : (Output(_firstTemperature) - 273.15).ToString("F2") + " °C";
             _balanceLabel.text = Value(0, Field.EnergyResidual).ToString("E2") + " J";
@@ -846,16 +951,12 @@ namespace Power.Studio
 
             var telemetry = Box(root, "telemetry");
             var metrics = Box(telemetry, "metrics");
-            _motorLabel = Metric(metrics, "FIRST ROTOR", "—", "mint");
-            _loadLabel = Metric(metrics, "SECOND ROTOR", "—", "blue");
+            _primaryLabel = Metric(metrics, "CHANNEL A", "—", "mint");
+            _comparisonLabel = Metric(metrics, "CHANNEL B", "—", "blue");
             _currentLabel = Metric(metrics, "CURRENT", "0.00 A", "");
             _temperatureLabel = Metric(metrics, "FIRST THERMAL NODE", "—", "");
             _balanceLabel = Metric(metrics, "ENERGY RESIDUAL", "0 J", "");
-            var plotRow = Box(telemetry, "row");
-            Text(plotRow, "RECENT SPEED / 500 SAMPLES", "eyebrow");
-            Text(plotRow, "FIRST ROTOR  /  SECOND ROTOR   ·   rpm", "hint");
-            _plot = new TelemetryPlot();
-            telemetry.Add(_plot);
+            BuildPlot(telemetry);
             var footer = Box(root, "footer");
             Text(footer, "Calibration: " + _asset.Model.Calibration + " · model " + _asset.Model.Fingerprint.ToString("x16"), "hint");
             Text(footer, "POWER STUDIO / 0.3", "eyebrow");

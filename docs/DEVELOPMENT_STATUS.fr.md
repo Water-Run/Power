@@ -17,7 +17,7 @@ Power! a un cœur de simulation managé, des documents de modèle partagés et d
 | Contrôles | PI de pression échantillonné, dosage/fermeture d'aiguille, transfert DCT étagé et changements AT par retour de pression avec confirmation physique du verrouillage | Coordination de couple ECU/TCU, capteurs, actionneurs et traitement des défauts |
 | Documents et assets | 69 laboratoires JSON/CLI, 68 exemples MCP, asset v42 et lecteurs v1-v41 | Édition/enregistrement et collections de modèles calibrés |
 | Agents | Douze outils MCP définis par schéma ; preuves compactes, contrôles de révision et diagnostics actionnables | Flux complets pour le périmètre physique/contrôle restant |
-| Unity | Import de modèle, rejeu à tick exact, composants 3D schématiques, contrôles, réinitialisation et tests de cycle de vie préparés | Acceptation réelle Editor/Play, tracés sélectionnables, édition/enregistrement de graphe et Player/IL2CPP |
+| Unity | Import de modèle, rejeu à tick exact, composants 3D schématiques, contrôles, réinitialisation et tests de cycle de vie préparés · Tracés à canaux sélectionnables | Editor / Play / Player / IL2CPP · Édition et enregistrement du graphe |
 | Archive native | Prototypes de recherche Zig 0.15.2, ABI préservée et provenance des sources d'origine | Référence historique ; la migration managée reste séparée de la fonctionnalité complète |
 
 Core et Assets ciblent à la fois `net10.0` et `netstandard2.1` ; le Core n'a aucune dépendance Unity, de transport, de fournisseur de modèle ou tierce. Les scripts Unity Assets utilisent C# 9. Unity charge les assemblys Standard construits par le SDK externe ; il ne compile pas de source .NET 10/C# 14.
@@ -45,5 +45,5 @@ CLI `list-labs`, la découverte des exemples MCP et la vérification série part
 1. Comparer débit et durée du changement de phase aux mesures sur buse. Modéliser le jet pulvérisé et le coupler à une chambre de combustion compatible.
 2. Étendre le moteur avec le contrôle d'allumage, la dynamique d'admission/échappement, les pertes mécaniques et une thermochimie plus riche. Préserver l'objectif moteur complet.
 3. Étendre l'actionnement DCT et l'hydraulique planétaire/AT mesurée, puis coordonner les demandes de couple et changements ECU/TCU avec les contrôleurs DCT et AT échantillonnés existants. Ajouter des capteurs/actionneurs mesurés et des défauts récupérables.
-4. Exécuter `unity-test` avec l'éditeur épinglé, puis obtenir des preuves Player/IL2CPP. Achever la sélection de canaux, l'édition de graphe et l'enregistrement comme fonctions distinctes.
+4. Vérifier le choix des canaux et le rejeu dans l’éditeur avec `unity-test`, puis tester Player/IL2CPP. L’édition et l’enregistrement du graphe restent à faire.
 5. Obtenir des cartes mesurées, des données OEM et des budgets d'incertitude pour les deux groupes motopropulseurs cibles avant de déclarer des échantillons calibrés ou une aptitude à la publication.

@@ -94,6 +94,8 @@ dotnet src/Power.Cli/bin/Release/net10.0/Power.Cli.dll export assets/labs/electr
 
 Der Importer prüft Integrität, kompiliert das Modell neu und verifiziert seinen Fingerabdruck — siehe das [Asset-Format](docs/ASSET_FORMAT.de.md). Ziehen zum Orbitieren, Scrollen zum Zoomen. Jedes `FixedUpdate` schreitet um höchstens 2.000 vollständige Ticks voran: 20 ms für das Standardmodell, 14 ms für das 7-ms-Thermodell. Die Physik liest nicht das `deltaTime` des Renderings, daher halten sehr fein getaktete Modelle die Echtzeit nicht garantiert ein.
 
+Wählen Sie in **A** einen Ausgang und bei Bedarf in **B** einen zweiten mit derselben Einheit. Beim Kanalwechsel erscheinen die letzten 500 Anzeigewerte über der Simulationszeit. Gespeicherte Versuche, die in eine Aktualisierung passen, laufen pro Aktualisierung um ein Abtastintervall weiter.
+
 ## Unity-Validierung
 
 Unity-Editor- und Play-Mode-Prüfungen sind ein separater Einstiegspunkt. `POWER_UNITY_EDITOR` auf die Editor-Programmdatei setzen und ausführen:

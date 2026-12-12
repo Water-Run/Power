@@ -21,7 +21,7 @@ accepted Unity desktop application remain unfinished.
 | Controls | Sampled pressure PI, needle dose/closure control, staged DCT handoff and pressure-feedback AT shifts with physical lock confirmation | ECU/TCU torque coordination, sensors, actuators and fault handling |
 | Documents and assets | 69 JSON/CLI laboratories, 68 MCP examples, asset v42 with v1-v41 readers | Workbench editing/saving and calibrated model collections |
 | Agents | Twelve schema-defined MCP tools; compact evidence, revision checks and actionable diagnostics | Complete workflows for the remaining physical/control scope |
-| Unity | Model import, exact-tick playback, schematic 3D components, controls, reset and prepared lifecycle tests | Actual Editor/Play acceptance, selectable plots, graph editing/saving and Player/IL2CPP |
+| Unity | Model import, exact-tick playback, schematic 3D components, controls, reset and prepared lifecycle tests · Selectable channel plots | Editor / Play / Player / IL2CPP · Graph editing and saving |
 | Native archive | Zig 0.15.2 research prototypes, preserved ABI and original source provenance | Historical reference; managed migration remains separate from full functionality |
 
 Core and Assets target both `net10.0` and `netstandard2.1`; the Core has no Unity,
@@ -53,7 +53,6 @@ CLI `list-labs`, MCP example discovery and serial verification share [one labora
 2. Extend the engine with ignition control, intake/exhaust dynamics, mechanical
    losses and richer thermochemistry. Preserve the complete engine objective.
 3. Extend DCT actuation and measured planetary/AT hydraulics, then coordinate ECU/TCU torque requests and shifts using the existing sampled DCT and AT controllers. Add measured sensors, actuators and recoverable faults.
-4. Run `unity-test` with the pinned Editor, then obtain Player/IL2CPP evidence.
-   Complete channel selection, graph editing and saving as distinct features.
+4. Check channel selection and playback in the Editor with `unity-test`, then verify Player/IL2CPP. Graph editing and saving remain open.
 5. Obtain measured maps, OEM data and uncertainty budgets for the two target
    powertrains before declaring calibrated samples or release readiness.

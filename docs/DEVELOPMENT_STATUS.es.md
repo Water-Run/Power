@@ -21,7 +21,7 @@ aplicación de escritorio de Unity aceptada.
 | Controles | PI de presión muestreado, dosis/cierre de aguja, relevo DCT escalonado y cambios AT por realimentación de presión con confirmación física de bloqueo | Coordinación de par de ECU/TCU, sensores, actuadores y tratamiento de fallos |
 | Documentos y assets | 69 laboratorios JSON/CLI, 68 ejemplos MCP, asset v42 y lectores v1-v41 | Edición/guardado y colecciones de modelos calibrados |
 | Agentes | Doce herramientas MCP definidas por esquema; evidencia compacta, comprobaciones de revisión y diagnósticos accionables | Flujos completos para el alcance físico y de control restante |
-| Unity | Importación de modelos, reproducción en ticks exactos, componentes 3D esquemáticos, controles, reinicio y pruebas de ciclo de vida preparadas | Aceptación real de Editor/Play, gráficas seleccionables, edición y guardado de grafos, y Player/IL2CPP |
+| Unity | Importación de modelos, reproducción en ticks exactos, componentes 3D esquemáticos, controles, reinicio y pruebas de ciclo de vida preparadas · Gráficas con selección de canales | Editor / Play / Player / IL2CPP · Edición y guardado de grafos |
 | Archivo nativo | Prototipos de investigación en Zig 0.15.2, ABI conservado y procedencia original de las fuentes | Referencia histórica; la migración gestionada sigue separada de la funcionalidad completa |
 
 El núcleo y Assets tienen como destino tanto `net10.0` como `netstandard2.1`; el núcleo no tiene dependencias de Unity,
@@ -53,7 +53,6 @@ CLI `list-labs`, el descubrimiento de ejemplos MCP y la verificación serie comp
 2. Amplía el motor con control de encendido, dinámica de admisión y escape, pérdidas
    mecánicas y termoquímica más rica. Conserva el objetivo del motor completo.
 3. Extender el accionamiento DCT y la hidráulica planetaria/AT medida, y coordinar solicitudes de par y cambios ECU/TCU con los controladores DCT y AT muestreados existentes. Añadir sensores/actuadores medidos y fallos recuperables.
-4. Ejecuta `unity-test` con el Editor fijado y después obtén evidencia de Player/IL2CPP.
-   Completa la selección de canales, la edición de grafos y el guardado como funciones distintas.
+4. Comprobar la selección de canales y la reproducción en el Editor con `unity-test` y después Player/IL2CPP. La edición y el guardado de grafos siguen pendientes.
 5. Obtén mapas medidos, datos OEM y presupuestos de incertidumbre para los dos grupos
    motopropulsores objetivo antes de declarar muestras calibradas o preparación para la publicación.

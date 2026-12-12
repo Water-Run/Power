@@ -21,7 +21,7 @@ abgenommene Unity-Desktop-Anwendung bleiben unfertig.
 | Regelungen | Abgetasteter Druck-PI, Nadeldosierung/Schließregelung, gestufte DCT-Übergabe und AT-Druckrückkopplung mit physischer Verriegelungsbestätigung | ECU-/TCU-Momentenabstimmung, Sensoren, Stellglieder und Fehlerbehandlung |
 | Dokumente und Assets | 69 JSON/CLI-Labore, 68 MCP-Beispiele, Asset v42 und Leser für v1-v41 | Workbench-Bearbeitung/Speicherung und kalibrierte Modellsammlungen |
 | Agenten | Zwölf schema-definierte MCP-Werkzeuge; kompakte Nachweise, Revisionsprüfungen und handlungsfähige Diagnosen | Vollständige Abläufe für den verbleibenden physikalischen und Regelumfang |
-| Unity | Modellimport, Wiedergabe auf exakten Ticks, schematische 3D-Komponenten, Steuerungen, Zurücksetzen und vorbereitete Lebenszyklustests | Tatsächliche Editor-/Play-Abnahme, wählbare Diagramme, Graphbearbeitung und -Speichern sowie Player/IL2CPP |
+| Unity | Modellimport, Wiedergabe auf exakten Ticks, schematische 3D-Komponenten, Steuerungen, Zurücksetzen und vorbereitete Lebenszyklustests · Diagramme mit Kanalwahl | Editor / Play / Player / IL2CPP · Graph bearbeiten und speichern |
 | Natives Archiv | Forschungsprototypen in Zig 0.15.2, erhaltenes ABI und ursprüngliche Quellenherkunft | Historische Referenz; die verwaltete Migration bleibt von der vollen Funktionalität getrennt |
 
 Core und Assets zielen auf `net10.0` und `netstandard2.1`; der Core hat keine Abhängigkeit von Unity,
@@ -53,6 +53,5 @@ CLI `list-labs`, MCP-Beispieldiscovery und serielle Prüfung nutzen [einen Labor
 2. Den Motor um Zündungsregelung, Saug- und Auslassdynamik, mechanische
    Verluste und reichere Thermochemie erweitern. Das vollständige Motorziel bewahren.
 3. DCT-Aktuierung sowie gemessene Planeten-/AT-Hydraulik erweitern, dann ECU/TCU-Drehmomentanforderungen und Schaltungen mit den bestehenden abgetasteten DCT- und AT-Reglern koordinieren. Gemessene Sensoren, Aktuatoren und behebbare Fehler hinzufügen.
-4. `unity-test` mit dem gepinnten Editor ausführen und danach Player-/IL2CPP-Nachweise holen.
-   Kanalwahl, Graphbearbeitung und Speichern als getrennte Funktionen abschließen.
+4. Kanalwahl und Wiedergabe im Editor mit `unity-test` prüfen, dann Player/IL2CPP testen. Bearbeiten und Speichern des Graphen sind noch offen.
 5. Gemessene Kennfelder, OEM-Daten und Unsicherheitsbudgets für die beiden Zielantriebsstränge holen, bevor kalibrierte Beispiele oder Veröffentlichungsreife erklärt werden.

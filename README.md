@@ -94,6 +94,8 @@ dotnet src/Power.Cli/bin/Release/net10.0/Power.Cli.dll export assets/labs/electr
 
 The importer checks integrity, recompiles the model, and verifies its fingerprint — see the [asset format](docs/ASSET_FORMAT.md). Drag to orbit and scroll to zoom. Each `FixedUpdate` advances at most 2,000 complete ticks: 20 ms for the default model, 14 ms for the 7 ms thermal model. Physics doesn't read rendering `deltaTime`, so very fine tick models aren't guaranteed to keep wall-clock real time.
 
+Choose any output in **A** and an optional second output with the same unit in **B**. Switching channels redraws the last 500 display samples against simulation time. Short saved experiments that fit in one update advance one sample interval per update.
+
 ## Unity verification
 
 Unity Editor and Play Mode checks are a separate entry point. Set `POWER_UNITY_EDITOR` to the Editor executable and run:

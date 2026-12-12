@@ -94,6 +94,8 @@ dotnet src/Power.Cli/bin/Release/net10.0/Power.Cli.dll export assets/labs/electr
 
 导入器检查完整性、重新编译模型并校验指纹——参见[资产格式](docs/ASSET_FORMAT.zh-CN.md)。拖动旋转,滚轮缩放。每个 `FixedUpdate` 最多推进 2,000 个完整节拍:默认模型 20 ms,7 ms 热模型 14 ms。物理不读取渲染 `deltaTime`,因此极小步长的模型不保证保持挂钟实时。
 
+在 **A** 中选择任意输出，在 **B** 中可再选一个单位相同的输出。切换通道时，曲线按仿真时间重绘最近 500 个显示采样点。若一次更新就能跑完已保存的短实验，回放会改为每次更新推进一个采样间隔。
+
 ## Unity 验证
 
 Unity 编辑器与 Play Mode 检查是独立入口。设置 `POWER_UNITY_EDITOR` 指向编辑器可执行文件,然后运行:
