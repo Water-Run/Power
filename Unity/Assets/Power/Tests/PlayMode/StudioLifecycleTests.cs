@@ -66,6 +66,72 @@ namespace Power.Studio.Tests
         }
 
         [UnityTest]
+        public IEnumerator ResolvedNozzleUsesOrderedCellsAndReplaysTheSavedExperiment()
+        {
+            _host = new GameObject("Nozzle model test");
+            var studio = _host.AddComponent<PowerStudio>();
+            var source = Resources.Load<PowerModelAsset>("RelaxingFuelNozzle");
+            Assert.That(source, Is.Not.Null);
+            studio.SetModelAsset(source);
+            studio.RunReferenceExperiment();
+            studio.SetRunning(false);
+            yield return null;
+            var inlet = _host.transform.Find("Power generated lab/Fuel cell 100");
+            var throat = _host.transform.Find("Power generated lab/Fuel cell 103");
+            Assert.That(inlet, Is.Not.Null);
+            Assert.That(throat, Is.Not.Null);
+            Assert.That(throat.localScale.x, Is.LessThan(inlet.localScale.x));
+            var asset = source.Load();
+            var playback = asset.CreatePlayback();
+            Assert.That(playback.Advance(asset.DurationNanoseconds), Is.EqualTo(SimulationStatus.Ok));
+            for (int i = 0; i < 10; ++i) studio.AdvanceOnePresentationStep();
+            Assert.That(studio.StateHash, Is.EqualTo(playback.ReadSnapshot(new Scalar[asset.Model.OutputCount]).StateHash));
+            Assert.That(studio.SimulationTimeNanoseconds, Is.EqualTo(asset.DurationNanoseconds));
+        }
+
+        [UnityTest]
+        public IEnumerator ChangingPlottedOutputsPreservesHistoryAndSimulation()
+        {
+            _host = new GameObject("Channel selection test");
+            var studio = _host.AddComponent<PowerStudio>();
+            studio.SetModelAsset(Resources.Load<PowerModelAsset>("RelaxingFuelNozzle"));
+            studio.RunReferenceExperiment();
+            studio.SetRunning(false);
+            for (int i = 0; i < 10; ++i) studio.AdvanceOnePresentationStep();
+            yield return null;
+            var root = _host.GetComponentInChildren<UIDocument>().rootVisualElement;
+            var primary = root.Q<DropdownField>("plot-primary");
+            var other = root.Q<DropdownField>("plot-comparison");
+            var plot = root.Q<TelemetryPlot>();
+            Assert.That(primary.value, Does.Contain("time since nozzle entry"));
+            Assert.That(other.choices.Count, Is.EqualTo(6));
+            ulong hash = studio.StateHash;
+            int count = plot.SampleCount;
+            Assert.That(count, Is.EqualTo(11));
+            Assert.That(plot.SpanNanoseconds, Is.EqualTo(studio.SimulationTimeNanoseconds));
+            primary.index = primary.choices.FindIndex(x => x.Contains("100 / fuel pressure"));
+            Assert.That(other.value, Is.EqualTo("No comparison"));
+            Assert.That(other.choices.Count, Is.GreaterThan(1));
+            foreach (string option in other.choices)
+                if (option != "No comparison") Assert.That(option, Does.EndWith("(Pa)"));
+            other.index = 1;
+            yield return null;
+            Assert.That(plot.SampleCount, Is.EqualTo(count));
+            Assert.That(studio.StateHash, Is.EqualTo(hash));
+            Assert.That(studio.IsRunning, Is.False);
+            studio.ResetSimulation();
+            studio.SetRunning(false);
+            Assert.That(plot.SampleCount, Is.EqualTo(1));
+            Assert.That(primary.value, Does.Contain("fuel pressure"));
+            studio.SetModelAsset(Resources.Load<PowerModelAsset>("ThermalNetwork"));
+            studio.SetRunning(false);
+            yield return null;
+            var next = _host.GetComponentInChildren<UIDocument>().rootVisualElement;
+            Assert.That(next.Q<DropdownField>("plot-primary").value, Does.EndWith("(K)"));
+            Assert.That(next.Q<TelemetryPlot>().SampleCount, Is.EqualTo(1));
+        }
+
+        [UnityTest]
         public IEnumerator ImportedCylinderMovesPistonAndReplaysTheExperiment()
         {
             _host = new GameObject("Cylinder model test");
@@ -196,6 +262,12 @@ namespace Power.Studio.Tests
         public IEnumerator FuelFilmImportsAndReplays() => PumpAssemblyReplay("FilmFiredCylinder", "Liquid fuel film 16");
 
         [UnityTest]
+        public IEnumerator EquilibriumFuelCellImportsAndReplays() => PumpAssemblyReplay("EquilibriumFuelCell", "Liquid fuel film 10");
+
+        [UnityTest]
+        public IEnumerator EquilibriumInjectedCylinderImportsAndReplays() => PumpAssemblyReplay("EquilibriumInjectedCylinder", "Liquid fuel film 16");
+
+        [UnityTest]
         public IEnumerator LiquidInjectionImportsAndReplays() => PumpAssemblyReplay("LiquidInjectedCylinder", "Liquid fuel film 16");
 
         [UnityTest]
@@ -233,6 +305,48 @@ namespace Power.Studio.Tests
 
         [UnityTest]
         public IEnumerator FiredHydraulicRavigneauxImportsAndReplays() => PumpAssemblyReplay("FiredHydraulicRavigneaux", "Piston actuator 21");
+
+        [UnityTest]
+        public IEnumerator ControlledATImportsAndReplays() => PumpAssemblyReplay("ControlledHydraulicRavigneaux", "AT feedback controller 1400");
+
+        [UnityTest]
+        public IEnumerator ControlledFiredATImportsAndReplays() => PumpAssemblyReplay("ControlledFiredHydraulicRavigneaux", "AT feedback controller 1400");
+
+        [UnityTest]
+        public IEnumerator PumpFedFuelImportsAndReplays() => PumpAssemblyReplay("PumpFedLiquidCylinder", "Liquid rail feed 1511");
+
+        [UnityTest]
+        public IEnumerator PumpFedNeedleImportsAndReplays() => PumpAssemblyReplay("PumpFedNeedleCylinder", "Liquid rail feed 1511");
+
+        [UnityTest]
+        public IEnumerator FiniteTankFuelImportsAndReplays() => PumpAssemblyReplay("FiniteTankLiquidCylinder", "Liquid fuel tank 1513");
+
+        [UnityTest]
+        public IEnumerator EquilibriumTankSupplyImportsAndReplays() => PumpAssemblyReplay("EquilibriumTankSupply", "Liquid fuel tank 22");
+
+        [UnityTest]
+        public IEnumerator EquilibriumTankEngineImportsAndReplays() => PumpAssemblyReplay("EquilibriumTankFiredCylinder", "Liquid fuel tank 1513");
+
+        [UnityTest]
+        public IEnumerator EquilibriumFuelPumpImportsAndReplays() => PumpAssemblyReplay("EquilibriumFuelPump", "Fuel chamber 12");
+
+        [UnityTest]
+        public IEnumerator ElectricEquilibriumFuelPumpImportsAndReplays() => PumpAssemblyReplay("ElectricEquilibriumFuelPump", "Fuel chamber 12");
+
+        [UnityTest]
+        public IEnumerator EquilibriumFuelNetworkImportsAndReplays() => PumpAssemblyReplay("EquilibriumFuelNetwork", "Fuel vessel 1");
+
+        [UnityTest]
+        public IEnumerator ElectrothermalFuelNetworkImportsAndReplays() => PumpAssemblyReplay("ElectrothermalFuelNetwork", "Fuel vessel 1001");
+
+        [UnityTest]
+        public IEnumerator FiniteTankNeedleImportsAndReplays() => PumpAssemblyReplay("FiniteTankNeedleCylinder", "Liquid fuel tank 1513");
+
+        [UnityTest]
+        public IEnumerator RecirculatingFuelImportsAndReplays() => PumpAssemblyReplay("RecirculatingLiquidCylinder", "Liquid rail return 1515");
+
+        [UnityTest]
+        public IEnumerator RecirculatingNeedleImportsAndReplays() => PumpAssemblyReplay("RecirculatingNeedleCylinder", "Liquid rail return 1515");
 
         private IEnumerator PumpAssemblyReplay(string resource, string pumpName)
         {

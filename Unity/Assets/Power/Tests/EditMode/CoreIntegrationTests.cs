@@ -24,6 +24,42 @@ namespace Power.Studio.Tests
         }
 
         [Test]
+        public void TelemetryPreservesTinyValuesAndUnevenIntegerTimesAcrossWrap()
+        {
+            var history = new TelemetryHistory(2);
+            var values = new Scalar[2];
+            const ulong origin = 1UL << 54;
+            for (int i = 0; i < TelemetryHistory.Capacity + 2; ++i)
+            {
+                values[0] = new Scalar(100, i * 1e-12);
+                values[1] = new Scalar(101, -i);
+                history.Push(origin + (ulong)i, values);
+            }
+            Assert.That(history.Count, Is.EqualTo(TelemetryHistory.Capacity));
+            Assert.That(history.TimeAt(0), Is.EqualTo(origin + 2));
+            Assert.That(history.ValueAt(0, 0), Is.EqualTo(2e-12));
+            Assert.That(history.TimeFraction(1), Is.EqualTo(1d / 499).Within(1e-15));
+            values[0] = new Scalar(100, -1e-20);
+            history.Push(origin + 501, values);
+            Assert.That(history.ValueAt(499, 0), Is.EqualTo(-1e-20));
+            Assert.That(history.TimeAt(0), Is.EqualTo(origin + 2));
+            history.Range(0, -1, out double low, out double high);
+            Assert.That(low, Is.EqualTo(-1e-20));
+            Assert.That(high, Is.EqualTo(500 * 1e-12));
+            history.Range(0, 1, out low, out high);
+            Assert.That(low, Is.EqualTo(-501));
+            Assert.That(TelemetryHistory.Fraction(0, -double.MaxValue, double.MaxValue), Is.EqualTo(.5));
+            Assert.That(TelemetryHistory.Fraction(1, 1, 1), Is.EqualTo(.5));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => history.Push(origin, values));
+            Assert.That(history.Count, Is.EqualTo(500));
+            history.Clear();
+            history.Push(0, values);
+            history.Push(3, values);
+            history.Push(12, values);
+            Assert.That(history.TimeFraction(1), Is.EqualTo(.25));
+        }
+
+        [Test]
         public void UnityRuntimePreservesBatchReplay()
         {
             var model = CompiledModel.Compile(SampleModels.Electrothermal());
@@ -64,12 +100,21 @@ namespace Power.Studio.Tests
         [TestCase("FiredDualClutch")]
         [TestCase("ControlledDualClutch")]
         [TestCase("ControlledFiredDualClutch")]
+        [TestCase("PumpFedLiquidCylinder")]
+        [TestCase("FiniteTankLiquidCylinder")]
+        [TestCase("RecirculatingLiquidCylinder")]
+        [TestCase("RecirculatingNeedleCylinder")]
+        [TestCase("FiniteTankNeedleCylinder")]
+        [TestCase("PumpFedNeedleCylinder")]
+        [TestCase("ControlledHydraulicRavigneaux")]
+        [TestCase("ControlledFiredHydraulicRavigneaux")]
         [TestCase("HydraulicRavigneauxTransmission")]
         [TestCase("FiredHydraulicRavigneaux")]
         [TestCase("ResolvedRavigneauxTransmission")]
         [TestCase("FiredResolvedRavigneauxConverter")]
         [TestCase("RavigneauxTransmission")]
         [TestCase("FiredRavigneauxConverter")]
+        [TestCase("RelaxingFuelNozzle")]
         public void ScriptedImportPreservesPortablePayloadAndReplay(string resource)
         {
             var imported = Resources.Load<PowerModelAsset>(resource);

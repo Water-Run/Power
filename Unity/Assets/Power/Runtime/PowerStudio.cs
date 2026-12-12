@@ -60,11 +60,13 @@ namespace Power.Studio
         private GameObject _ui;
         private PanelSettings _panel;
         private Camera _camera;
-        private ulong _firstSpeed, _secondSpeed, _firstCurrent, _firstTemperature;
+        private ulong _firstCurrent, _firstTemperature;
+        private ChannelInfo _primary, _comparison;
+        private Label _plotRange;
         private Label _timeLabel;
         private Label _stateLabel;
-        private Label _motorLabel;
-        private Label _loadLabel;
+        private Label _primaryLabel;
+        private Label _comparisonLabel;
         private Label _currentLabel;
         private Label _temperatureLabel;
         private Label _balanceLabel;
@@ -109,9 +111,6 @@ namespace Power.Studio
                 _values = new Scalar[_asset.Model.OutputCount];
                 _asset.Model.CreateSimulation().ReadSnapshot(_values);
                 for (int i = 0; i < _values.Length; ++i) _valueIndices.Add(_values[i].Channel, i);
-                var speeds = _asset.Model.Channels.Where(c => !c.IsInput && c.Quantity == "speed").Select(c => c.Id).ToArray();
-                _firstSpeed = speeds.Length > 0 ? speeds[0] : 0;
-                _secondSpeed = speeds.Length > 1 ? speeds[1] : 0;
                 _firstCurrent = FirstOutput("current");
                 _firstTemperature = FirstOutput("temperature");
                 BuildWorld();
@@ -175,6 +174,7 @@ namespace Power.Studio
             _playback = _asset.CreatePlayback();
             _simulation = null;
             ReadCurrentSnapshot();
+            PlotSnapshot();
             RefreshInterface();
         }
 
@@ -194,7 +194,13 @@ namespace Power.Studio
             }
             ulong step = _asset.Model.StepNanoseconds;
             ulong delta = Math.Min(MaxPresentationTicks, Math.Max(1UL, PresentationStepNanoseconds / step)) * step;
-            if (_playback != null) delta = Math.Min(delta, _asset.DurationNanoseconds - _snapshot.TimeNanoseconds);
+            if (_playback != null)
+            {
+                // Short experiments would otherwise show only their initial and final points.
+                // Each presentation update still commits at most one bounded atomic batch.
+                if (_asset.DurationNanoseconds <= delta) delta = Math.Min(delta, _asset.SampleEveryNanoseconds);
+                delta = Math.Min(delta, _asset.DurationNanoseconds - _snapshot.TimeNanoseconds);
+            }
             var status = _playback != null ? _playback.Advance(delta) : _simulation.Step(delta);
             if (status != SimulationStatus.Ok)
             {
@@ -233,7 +239,106 @@ namespace Power.Studio
             }
         }
 
-        private void PlotSnapshot() => _plot.Push((float)(Output(_firstSpeed) * 30 / Math.PI), (float)(Output(_secondSpeed) * 30 / Math.PI));
+        private void PlotSnapshot() => _plot.Push(_snapshot.TimeNanoseconds, _values);
+
+        private static string Elapsed(ulong nanoseconds)
+        {
+            if (nanoseconds == 0) return "0 s";
+            if (nanoseconds < 1000) return nanoseconds + " ns";
+            if (nanoseconds < 1_000_000) return (nanoseconds / 1e3).ToString("G5", CultureInfo.InvariantCulture) + " µs";
+            if (nanoseconds < 1_000_000_000) return (nanoseconds / 1e6).ToString("G5", CultureInfo.InvariantCulture) + " ms";
+            return (nanoseconds / 1e9).ToString("G6", CultureInfo.InvariantCulture) + " s";
+        }
+
+        private static string PlotUnit(Unit unit) => unit switch
+        {
+            Unit.RadianPerSecond => "rpm", Unit.Second => "s", Unit.Kelvin => "K", Unit.Pascal => "Pa",
+            Unit.Volt => "V", Unit.Ampere => "A", Unit.Watt => "W", Unit.Joule => "J",
+            Unit.Kilogram => "kg", Unit.KilogramPerSecond => "kg/s", Unit.NewtonMeter => "N·m",
+            Unit.MeterPerSecond => "m/s", Unit.Meter => "m", Unit.Radian => "rad", Unit.Newton => "N",
+            Unit.CubicMeter => "m³", Unit.CubicMeterPerSecond => "m³/s", Unit.JoulePerKelvin => "J/K",
+            Unit.KilogramPerCubicMeter => "kg/m³", Unit.JoulePerKilogram => "J/kg",
+            Unit.NewtonSecond => "N·s", Unit.Coulomb => "C", Unit.Fraction => "fraction",
+            Unit.StateCode => "state", _ => unit.ToString()
+        };
+
+        private static string PlotValue(double value, Unit unit)
+        {
+            if (unit == Unit.RadianPerSecond) value *= 30 / Math.PI;
+            return value.ToString("G5", CultureInfo.InvariantCulture);
+        }
+
+        private void RefreshPlotLabels()
+        {
+            if (_plot.SampleCount == 0) return;
+            Unit unit = _primary.Unit;
+            string suffix = " " + PlotUnit(unit);
+            _primaryLabel.text = PlotValue(Output(_primary.Id), unit) + suffix;
+            _comparisonLabel.text = _comparison.Id == 0 ? "—" : PlotValue(Output(_comparison.Id), unit) + suffix;
+            _plot.Range(out double low, out double high);
+            _plotRange.text = PlotValue(low, unit) + " … " + PlotValue(high, unit) + suffix +
+                "   /   " + _plot.SampleCount + " samples   /   " + Elapsed(_plot.SpanNanoseconds);
+        }
+
+        private void BuildPlot(VisualElement telemetry)
+        {
+            var outputs = _asset.Model.Channels.Where(c => !c.IsInput).ToArray();
+            var row = Box(telemetry, "plot-controls");
+            _plot = new TelemetryPlot(_values.Length);
+            string Caption(ChannelInfo c) => c.ObjectId + " / " + c.Quantity.Replace('_', ' ') + " (" + PlotUnit(c.Unit) + ")";
+            var primary = new DropdownField { name = "plot-primary", choices = outputs.Select(Caption).ToList() };
+            var comparison = new DropdownField { name = "plot-comparison" };
+            Text(row, "A", "mint");
+            row.Add(primary);
+            Text(row, "B", "blue");
+            row.Add(comparison);
+            _plotRange = Text(row, "", "hint");
+            telemetry.Add(_plot);
+
+            var compatible = new List<ChannelInfo>();
+            void ShowSelection()
+            {
+                _plot.SelectColumns(_valueIndices[_primary.Id], _comparison.Id == 0 ? -1 : _valueIndices[_comparison.Id]);
+                primary.tooltip = Caption(_primary);
+                comparison.tooltip = _comparison.Id == 0 ? "Compare another output with the same unit" : Caption(_comparison);
+                RefreshPlotLabels();
+            }
+            void ChoosePrimary(int index, bool initial)
+            {
+                _primary = outputs[index];
+                compatible.Clear();
+                compatible.AddRange(outputs.Where(c => c.Unit == _primary.Unit && c.Id != _primary.Id));
+                var choices = new List<string> { "No comparison" };
+                choices.AddRange(compatible.Select(Caption));
+                comparison.choices = choices;
+                int previous = compatible.FindIndex(c => c.Id == _comparison.Id);
+                int selected = initial && compatible.Count > 0 ? 1 : previous + 1;
+                _comparison = selected == 0 ? default : compatible[selected - 1];
+                comparison.SetValueWithoutNotify(choices[selected]);
+                comparison.SetEnabled(compatible.Count != 0);
+                ShowSelection();
+            }
+
+            int first = Array.FindIndex(outputs, c => c.Id == Channels.Output(c.ObjectId, Field.MeanResidenceTime));
+            if (first < 0) first = Array.FindIndex(outputs, c => c.Quantity == "speed");
+            if (first < 0) first = Array.FindIndex(outputs, c => c.Unit == Unit.Kelvin);
+            if (first < 0) first = 0;
+            _comparison = default;
+            primary.SetValueWithoutNotify(primary.choices[first]);
+            ChoosePrimary(first, true);
+            primary.RegisterValueChangedCallback(evt =>
+            {
+                int index = primary.choices.IndexOf(evt.newValue);
+                if (index >= 0) ChoosePrimary(index, false);
+            });
+            comparison.RegisterValueChangedCallback(evt =>
+            {
+                int index = comparison.choices.IndexOf(evt.newValue);
+                if (index < 0) return;
+                _comparison = index == 0 ? default : compatible[index - 1];
+                ShowSelection();
+            });
+        }
 
         private void ChangeInput(ulong channel, string text)
         {
@@ -250,6 +355,7 @@ namespace Power.Studio
                 _simulation = simulation; _playback = null;
                 _inputValues[channel] = value; _outcome = "";
                 ReadCurrentSnapshot();
+                PlotSnapshot();
             }
             else _outcome = "INPUT REJECTED / " + status;
             RefreshInterface();
@@ -276,9 +382,8 @@ namespace Power.Studio
 
         private void RefreshInterface()
         {
-            _timeLabel.text = (_snapshot.TimeNanoseconds * 1e-9).ToString("000.00", CultureInfo.InvariantCulture) + " s";
-            _motorLabel.text = _firstSpeed == 0 ? "—" : (Output(_firstSpeed) * 30 / Math.PI).ToString("F1") + " rpm";
-            _loadLabel.text = _secondSpeed == 0 ? "—" : (Output(_secondSpeed) * 30 / Math.PI).ToString("F1") + " rpm";
+            _timeLabel.text = Elapsed(_snapshot.TimeNanoseconds);
+            RefreshPlotLabels();
             _currentLabel.text = _firstCurrent == 0 ? "—" : Output(_firstCurrent).ToString("F2") + " A";
             _temperatureLabel.text = _firstTemperature == 0 ? "—" : (Output(_firstTemperature) - 273.15).ToString("F2") + " °C";
             _balanceLabel.text = Value(0, Field.EnergyResidual).ToString("E2") + " J";
@@ -393,11 +498,16 @@ namespace Power.Studio
                 Shape("Grid Z", PrimitiveType.Cube, new Vector3(0, -0.04f, i), new Vector3(20, 0.006f, 0.012f), grid);
             }
             var positions = new Dictionary<uint, Vector3>();
-            int columns = Math.Min(4, Math.Max(1, (int)Math.Ceiling(Math.Sqrt(_asset.Nodes.Count))));
-            int rows = (_asset.Nodes.Count + columns - 1) / columns;
-            for (int i = 0; i < _asset.Nodes.Count; ++i)
+            // Passage cells belong between their two vessels, in authored flow order.
+            var cells = new HashSet<uint>();
+            foreach (var component in _asset.Components)
+                if (component.FuelDuct != null) cells.UnionWith(component.FuelDuct.Cells);
+            var visibleNodes = _asset.Nodes.Where(node => !cells.Contains(node.Id)).ToArray();
+            int columns = Math.Min(4, Math.Max(1, (int)Math.Ceiling(Math.Sqrt(visibleNodes.Length))));
+            int rows = (visibleNodes.Length + columns - 1) / columns;
+            for (int i = 0; i < visibleNodes.Length; ++i)
             {
-                var node = _asset.Nodes[i];
+                var node = visibleNodes[i];
                 var position = new Vector3((i % columns - (columns - 1) * 0.5f) * 3.2f, 1.6f, (i / columns - (rows - 1) * 0.5f) * 2.8f);
                 if (node.Domain == Domain.Rotational)
                 {
@@ -428,6 +538,14 @@ namespace Power.Studio
                     position.y = 1.0f;
                     Shape("Hydraulic chamber " + node.Id, PrimitiveType.Cylinder, position, new Vector3(1.0f, 0.65f, 1.0f), blue);
                     Shape("Hydraulic compliance marker " + node.Id, PrimitiveType.Cube, position + Vector3.up * 0.7f, new Vector3(0.7f, 0.08f, 0.7f), steel);
+                }
+                else if (node.Domain == Domain.Fuel || node.Domain == Domain.CompressibleFuel || node.Domain == Domain.RelaxingFuel)
+                {
+                    position.y = 1.0f;
+                    var surface = Surface(new Color(0.15f, 0.48f, 0.35f));
+                    _thermalMaterials.Add(node.Id, surface);
+                    Shape("Fuel vessel " + node.Id, PrimitiveType.Cylinder, position, new Vector3(1.3f, 0.8f, 1.3f), surface);
+                    Shape("Fuel vessel lid " + node.Id, PrimitiveType.Cylinder, position + Vector3.up * 0.85f, new Vector3(1.4f, 0.05f, 1.4f), steel);
                 }
                 else if (node.Domain == Domain.Gas)
                 {
@@ -472,6 +590,38 @@ namespace Power.Studio
                 if (component.Kind == ComponentKind.Shaft || component.Kind == ComponentKind.ThermalLink)
                     Connection("Component " + component.Id, a, component.NodeB == 0 ? new Vector3(a.x, 0.05f, a.z + 1) : positions[component.NodeB],
                         component.Kind == ComponentKind.Shaft ? steel : copper, component.Kind == ComponentKind.Shaft ? 0.15f : 0.07f);
+                if (component.Kind == ComponentKind.FuelRestriction || component.Kind == ComponentKind.FuelCheckValve || component.Kind == ComponentKind.FuelHeatLink)
+                    Connection((component.Kind == ComponentKind.FuelHeatLink ? "Fuel heat link " : "Fuel restriction ") + component.Id,
+                        a, positions[component.NodeB], component.Kind == ComponentKind.FuelHeatLink ? copper : blue, 0.08f);
+                if (component.FuelDuct != null)
+                {
+                    var duct = component.FuelDuct;
+                    Vector3 b = positions[component.NodeB];
+                    Vector3 inset = (b - a).normalized * .64f;
+                    Vector3 start = a + inset, end = b - inset;
+                    double Area(Quantity q) => q.Unit == Unit.SquareMillimeter ? q.Value / 1e6 : q.Value;
+                    double maximum = duct.FaceAreas == null ? 1 : duct.FaceAreas.Max(Area);
+                    for (int cell = 0; cell < duct.Cells.Count; ++cell)
+                    {
+                        uint id = duct.Cells[cell];
+                        double ratio = duct.FaceAreas == null ? 1 :
+                            .5 * (Area(duct.FaceAreas[cell]) + Area(duct.FaceAreas[cell + 1])) / maximum;
+                        var surface = Surface(new Color(0.15f, 0.48f, 0.35f));
+                        _thermalMaterials.Add(id, surface);
+                        // Equal schematic lengths, diameter proportional to the square root of area.
+                        Connection("Fuel cell " + id, Vector3.Lerp(start, end, (float)cell / duct.Cells.Count),
+                            Vector3.Lerp(start, end, (float)(cell + 1) / duct.Cells.Count), surface, .75f * (float)Math.Sqrt(ratio));
+                    }
+                }
+                if (component.Kind == ComponentKind.CompressibleFuelNozzle)
+                    Connection("Fuel nozzle " + component.Id, a, positions[component.NodeB], blue, .14f);
+                if (component.Kind == ComponentKind.FuelChamber || component.Kind == ComponentKind.CompressibleFuelChamber)
+                {
+                    Vector3 fuel = positions[component.NodeB], center = (a + fuel) * 0.5f + Vector3.up * 0.6f;
+                    Shape("Fuel chamber " + component.Id, PrimitiveType.Cylinder, center, new Vector3(0.7f, 0.4f, 0.7f), copper);
+                    Connection("Fuel chamber shaft " + component.Id, a, center, steel, 0.1f);
+                    Connection("Fuel chamber port " + component.Id, center, fuel, blue, 0.08f);
+                }
                 if (component.Kind == ComponentKind.GasOrifice)
                 {
                     Vector3 b = component.NodeB == 0 ? a + new Vector3(0, 0, 1.5f) : positions[component.NodeB];
@@ -559,6 +709,29 @@ namespace Power.Studio
                     Connection((component.Kind == ComponentKind.CarrierGear ? "Carrier mesh port B " : "Planetary ring ") + component.Id, ring, center, steel, 0.08f);
                     Connection("Planetary carrier " + component.Id, carrier, center, blue, 0.08f);
                 }
+                if (component.Kind == ComponentKind.LiquidRailFeed)
+                {
+                    Shape("Liquid rail feed " + component.Id, PrimitiveType.Cube, a + Vector3.up * 1.1f, new Vector3(0.45f, 0.3f, 0.45f), blue);
+                    continue;
+                }
+                if (component.Kind == ComponentKind.LiquidFuelTank)
+                {
+                    Vector3 tankCenter = a + Vector3.right * 1.2f + Vector3.up * 0.7f;
+                    Shape("Liquid fuel tank " + component.Id, PrimitiveType.Cylinder, tankCenter, new Vector3(0.55f, 0.4f, 0.55f), blue);
+                    if (component.LiquidFuelTank != null && component.LiquidFuelTank.Headspace != null && component.LiquidFuelTank.Headspace.PhaseEquilibrium)
+                        Connection("Tank phase exchange " + component.Id, tankCenter, positions[component.LiquidFuelTank.Headspace.GasNode], copper, 0.05f);
+                    continue;
+                }
+                if (component.Kind == ComponentKind.LiquidRailReturn)
+                {
+                    Shape("Liquid rail return " + component.Id, PrimitiveType.Cube, a + Vector3.left * 1.2f + Vector3.up * 0.8f, new Vector3(0.4f, 0.25f, 0.4f), blue);
+                    continue;
+                }
+                if (component.Kind == ComponentKind.HydraulicAtController)
+                {
+                    Shape("AT feedback controller " + component.Id, PrimitiveType.Cube, a + Vector3.up * 1.4f, new Vector3(0.55f, 0.35f, 0.45f), blue);
+                    continue;
+                }
                 if (component.Kind == ComponentKind.DualClutchController)
                 {
                     Shape("DCT sampled controller " + component.Id, PrimitiveType.Cube, a + Vector3.up * 1.4f, new Vector3(0.55f, 0.35f, 0.45f), blue);
@@ -592,7 +765,8 @@ namespace Power.Studio
                     Vector3 center=(a+positions[component.NodeB])*0.5f+Vector3.up*0.4f;
                     Shape("Liquid fuel film "+component.Id,PrimitiveType.Cube,center,new Vector3(0.7f,0.08f,0.6f),copper);
                     Connection("Film heat source "+component.Id,positions[component.NodeB],center,copper,0.05f);
-                    Connection("Fuel vapor admission "+component.Id,center,a,copper,0.06f);
+                    string exchange = component.FuelFilm != null && component.FuelFilm.PhaseEquilibrium != null ? "Fuel phase exchange " : "Fuel vapor admission ";
+                    Connection(exchange+component.Id,center,a,copper,0.06f);
                 }
                 if (component.Kind == ComponentKind.GasFuelInjector)
                 {
@@ -777,16 +951,12 @@ namespace Power.Studio
 
             var telemetry = Box(root, "telemetry");
             var metrics = Box(telemetry, "metrics");
-            _motorLabel = Metric(metrics, "FIRST ROTOR", "—", "mint");
-            _loadLabel = Metric(metrics, "SECOND ROTOR", "—", "blue");
+            _primaryLabel = Metric(metrics, "CHANNEL A", "—", "mint");
+            _comparisonLabel = Metric(metrics, "CHANNEL B", "—", "blue");
             _currentLabel = Metric(metrics, "CURRENT", "0.00 A", "");
             _temperatureLabel = Metric(metrics, "FIRST THERMAL NODE", "—", "");
             _balanceLabel = Metric(metrics, "ENERGY RESIDUAL", "0 J", "");
-            var plotRow = Box(telemetry, "row");
-            Text(plotRow, "RECENT SPEED / 500 SAMPLES", "eyebrow");
-            Text(plotRow, "FIRST ROTOR  /  SECOND ROTOR   ·   rpm", "hint");
-            _plot = new TelemetryPlot();
-            telemetry.Add(_plot);
+            BuildPlot(telemetry);
             var footer = Box(root, "footer");
             Text(footer, "Calibration: " + _asset.Model.Calibration + " · model " + _asset.Model.Fingerprint.ToString("x16"), "hint");
             Text(footer, "POWER STUDIO / 0.3", "eyebrow");

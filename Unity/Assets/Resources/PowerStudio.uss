@@ -41,5 +41,12 @@ See COPYING.NOTICE, LICENSE, and UNITY-LINKING-EXCEPTION.md in the repository ro
 .metric-value { font-size: 28px; margin-top: 6px; }
 .mint { color: rgb(117, 240, 191); }
 .blue { color: rgb(117, 181, 255); }
+.plot-controls { flex-direction: row; align-items: center; margin-top: 6px; }
+.plot-controls .unity-base-field { flex-grow: 1; flex-basis: 0; min-width: 0; margin-left: 8px; margin-right: 20px; }
+.plot-controls .unity-base-field__input { min-width: 0; background-color: rgb(29, 45, 56); border-color: rgb(53, 74, 89); }
+.plot-controls .unity-text-element { color: rgb(222, 234, 241); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plot-controls .mint { color: rgb(117, 240, 191); }
+.plot-controls .blue { color: rgb(117, 181, 255); }
+.plot-controls .hint { color: rgb(162, 184, 196); font-size: 11px; }
 .telemetry-plot { height: 100px; margin-top: 6px; }
 .footer { position: absolute; left: 40px; right: 40px; bottom: 24px; flex-direction: row; justify-content: space-between; }
