@@ -36,9 +36,20 @@ Power!에는 관리형 시뮬레이션 코어, 공유 모델 문서와 이식 �
 
 현재 환경에서 `POWER_UNITY_EDITOR`는 설정되지 않았습니다. Studio 가져오기, 재현과 준비된 테스트는 실제 Editor/Play, 렌더링과 Player/IL2CPP 증거가 필요합니다.
 
-모든 매개변수는 계속 `unverified`입니다. [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml)과 [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml)은 [assets/samples](../assets/samples)에 전체 경계와 증거 목록을 유지합니다. 누락된 OEM 측정값은 누락 상태로 둡니다. 라이선스와 역사적 소스 출처는 보존됩니다.
+모든 매개변수는 계속 `unverified`입니다. EA211 DJS + DQ200과 PSA EC5 + AT8은 [assets/samples](../assets/samples)에 전체 경계와 증거 목록을 유지합니다. 누락된 OEM 측정값은 누락 상태로 둡니다. 라이선스와 역사적 소스 출처는 보존됩니다.
 
 CLI `list-labs`, MCP 예제 검색과 직렬 검증은 [하나의 실험실 목록](../assets/labs/catalog.json)을 공유합니다. 검증은 모든 실험실 소스가 포함되는지 검사합니다.
+
+## 차량 근거 자료
+
+두 구성은 모두 잠정적입니다. 표는 두 출처 목록의 항목 수를 보여 줍니다. 확인된 값마다 적용 범위가 있습니다. 보정을 위해 대상 차량, 엔진 맵, 변속기 데이터를 대조해야 합니다.
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+먼저 대상 차량의 식별 정보와 엔진 맵을 확인합니다. DQ200은 종감속비와 클러치 데이터, 4단 AT8은 토크 컨버터, 록업, 유압 데이터를 확인합니다.
 
 ## 다음 개발 순서
 

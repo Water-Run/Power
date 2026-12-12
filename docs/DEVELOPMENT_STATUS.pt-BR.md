@@ -36,9 +36,20 @@ O suprimento inclui [tanques finitos](LIQUID_FUEL_TANK.pt-BR.md) e [retornos de 
 
 `POWER_UNITY_EDITOR` não está definido no ambiente atual. Importação Studio, reprodução e testes preparados ainda precisam de evidência real de Editor/Play, renderização e Player/IL2CPP.
 
-Todos os parâmetros permanecem `unverified`. [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) e [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) mantêm limites completos e manifestos de evidência em [assets/samples](../assets/samples). Medições OEM ausentes continuam ausentes. Licenças e procedência histórica do código são preservadas.
+Todos os parâmetros permanecem `unverified`. EA211 DJS + DQ200 e PSA EC5 + AT8 mantêm limites completos e manifestos de evidência em [assets/samples](../assets/samples). Medições OEM ausentes continuam ausentes. Licenças e procedência histórica do código são preservadas.
 
 CLI `list-labs`, descoberta de exemplos MCP e verificação serial compartilham [um catálogo de laboratórios](../assets/labs/catalog.json). A verificação exige a cobertura de cada fonte de laboratório.
+
+## Dados dos veículos
+
+As duas configurações são provisórias. A tabela conta as entradas dos dois inventários de fontes. Cada valor confirmado tem um escopo definido. A calibração ainda exige a conferência do veículo doador, dos mapas do motor e dos dados da transmissão.
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+Verifique primeiro a identidade do veículo doador e os mapas do motor. Para a DQ200, confirme as relações finais e os dados das embreagens. Para a AT8 de quatro marchas, confirme o conversor, o bloqueio e a hidráulica.
 
 ## Próxima sequência de desenvolvimento
 

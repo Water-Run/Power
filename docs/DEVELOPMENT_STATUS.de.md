@@ -43,9 +43,20 @@ Die Kraftstoffversorgung umfasst [endliche Tanks](LIQUID_FUEL_TANK.de.md) und [v
 
 `POWER_UNITY_EDITOR` ist in der aktuellen Umgebung nicht gesetzt. Studio-Import, Wiedergabe und vorbereitete Tests benötigen noch echte Editor/Play-, Rendering- und Player/IL2CPP-Nachweise.
 
-Alle Parameter bleiben `unverified`. [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) und [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) bewahren vollständige Grenzen und Nachweismanifeste in [assets/samples](../assets/samples). Fehlende OEM-Messwerte bleiben fehlend. Lizenzen und historische Quellherkunft bleiben erhalten.
+Alle Parameter bleiben `unverified`. EA211 DJS + DQ200 und PSA EC5 + AT8 bewahren vollständige Grenzen und Nachweismanifeste in [assets/samples](../assets/samples). Fehlende OEM-Messwerte bleiben fehlend. Lizenzen und historische Quellherkunft bleiben erhalten.
 
 CLI `list-labs`, MCP-Beispieldiscovery und serielle Prüfung nutzen [einen Laborkatalog](../assets/labs/catalog.json). Die Prüfung verlangt die Abdeckung jeder Laborquelldatei.
+
+## Fahrzeugdaten
+
+Beide Konfigurationen sind vorläufig. Die Tabelle zählt die Einträge in den beiden Quellenverzeichnissen. Jeder bestätigte Wert hat einen Geltungsbereich. Für die Kalibrierung müssen Spenderfahrzeug, Motorkennfelder und Getriebedaten noch abgeglichen werden.
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+Zuerst das Spenderfahrzeug und die Motorkennfelder prüfen. Beim DQ200 die Achsübersetzungen und Kupplungsdaten bestätigen, bei der vierstufigen AT8 die Wandler-, Überbrückungs- und Hydraulikdaten.
 
 ## Nächste Entwicklungsfolge
 

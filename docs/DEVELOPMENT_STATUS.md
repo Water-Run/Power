@@ -43,9 +43,20 @@ Fuel supply includes [finite tanks](LIQUID_FUEL_TANK.md) and [tracked relief ret
 
 `POWER_UNITY_EDITOR` is unset in the current environment. Studio import, playback and prepared tests still need actual Editor/Play, rendering and Player/IL2CPP evidence.
 
-All parameters remain `unverified`. [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) and [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) retain complete boundaries and evidence manifests in [assets/samples](../assets/samples). Missing OEM measurements stay missing. Licenses and historical source provenance are preserved.
+All parameters remain `unverified`. EA211 DJS + DQ200 and PSA EC5 + AT8 retain complete boundaries and evidence manifests in [assets/samples](../assets/samples). Missing OEM measurements stay missing. Licenses and historical source provenance are preserved.
 
 CLI `list-labs`, MCP example discovery and serial verification share [one laboratory catalog](../assets/labs/catalog.json). Verification checks that it covers every laboratory source.
+
+## Vehicle evidence
+
+Both configurations are provisional. The table counts entries in the two source manifests. Each confirmed value has a stated scope. Matching the donor vehicle, engine maps and transmission data remains necessary for calibration.
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+Check the donor identity and engine maps first. For DQ200, confirm the final drives and clutch data. For the four-speed AT8, confirm the converter, lockup and hydraulic data.
 
 ## Next development sequence
 

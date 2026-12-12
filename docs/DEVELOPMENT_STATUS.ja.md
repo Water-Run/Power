@@ -36,9 +36,20 @@ Power! には、マネージドのシミュレーションコア、共有モデ�
 
 現在の環境では `POWER_UNITY_EDITOR` が未設定です。Studio のインポート、再生と準備済みテストには、実際の Editor/Play、描画と Player/IL2CPP の証拠が必要です。
 
-全パラメーターは引き続き `unverified` です。[EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) と [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) は [assets/samples](../assets/samples) に完全な境界と証拠マニフェストを保持します。欠落した OEM 測定値は補完しません。ライセンスと歴史的ソース来歴を保持しています。
+全パラメーターは引き続き `unverified` です。EA211 DJS + DQ200 と PSA EC5 + AT8 は [assets/samples](../assets/samples) に完全な境界と証拠マニフェストを保持します。欠落した OEM 測定値は補完しません。ライセンスと歴史的ソース来歴を保持しています。
 
 CLI `list-labs`、MCP サンプル検出と直列検証は[共通ラボカタログ](../assets/labs/catalog.json)を使用します。検証は全ラボのソースが含まれることを確認します。
+
+## 車両の根拠資料
+
+どちらの構成も暫定です。表は二つの出典一覧の項目数を示します。確認済みの値にはそれぞれ適用範囲があります。校正には対象車両、エンジンマップ、変速機データの照合が必要です。
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+まず対象車両とエンジンマップを確認します。DQ200 では最終減速比とクラッチのデータ、4 速 AT8 ではトルクコンバーター、ロックアップ、油圧のデータを確認します。
 
 ## 次の開発順序
 

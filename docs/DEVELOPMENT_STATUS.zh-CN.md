@@ -36,9 +36,20 @@ Power! 已有托管仿真核心、共享模型文档与可移植资产、无头 
 
 当前环境未设置 `POWER_UNITY_EDITOR`。工作室导入、回放和已准备的测试仍需实际 Editor/Play、渲染及 Player/IL2CPP 证据。
 
-全部参数仍为 `unverified`。[EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) 和 [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) 在 [assets/samples](../assets/samples) 中保留完整边界和证据清单。缺失的 OEM 测量仍保持缺失。许可证和历史源码出处保持完整。
+全部参数仍为 `unverified`。EA211 DJS + DQ200 和 PSA EC5 + AT8 在 [assets/samples](../assets/samples) 中保留完整边界和证据清单。缺失的 OEM 测量仍保持缺失。许可证和历史源码出处保持完整。
 
 CLI `list-labs`、MCP 示例发现和串行验证共用[一份实验室目录](../assets/labs/catalog.json)。验证会检查目录是否覆盖每个实验室源文件。
+
+## 整车样本依据
+
+两套候选配置均为暂定。下表统计两份来源清单中的条目数。已确认的参数各有适用范围，标定还需核实供体车辆、发动机图谱和变速器数据。
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+先核实供体车辆身份和发动机图谱。DQ200 还需确认主减速比与离合器数据，四挡 AT8 还需确认变矩器、锁止与液压数据。
 
 ## 下一步开发顺序
 

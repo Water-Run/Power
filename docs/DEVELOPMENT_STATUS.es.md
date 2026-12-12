@@ -43,9 +43,20 @@ El suministro incluye [tanques finitos](LIQUID_FUEL_TANK.es.md) y [retornos de a
 
 `POWER_UNITY_EDITOR` no está definido en el entorno actual. La importación Studio, la reproducción y las pruebas preparadas aún necesitan evidencia real de Editor/Play, renderizado y Player/IL2CPP.
 
-Todos los parámetros siguen `unverified`. [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) y [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) conservan límites completos y manifiestos de evidencia en [assets/samples](../assets/samples). Las mediciones OEM ausentes siguen ausentes. Se conservan las licencias y la procedencia histórica del código.
+Todos los parámetros siguen `unverified`. EA211 DJS + DQ200 y PSA EC5 + AT8 conservan límites completos y manifiestos de evidencia en [assets/samples](../assets/samples). Las mediciones OEM ausentes siguen ausentes. Se conservan las licencias y la procedencia histórica del código.
 
 CLI `list-labs`, el descubrimiento de ejemplos MCP y la verificación serie comparten [un catálogo de laboratorios](../assets/labs/catalog.json). La verificación comprueba que cubra cada fuente de laboratorio.
+
+## Datos de los vehículos
+
+Ambas configuraciones son provisionales. La tabla cuenta las entradas de los dos inventarios de fuentes. Cada valor confirmado tiene un alcance definido. La calibración exige comprobar el vehículo donante, los mapas del motor y los datos de la transmisión.
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+Verificar primero el vehículo donante y los mapas del motor. Para la DQ200, confirmar las relaciones finales y los datos de los embragues. Para la AT8 de cuatro marchas, confirmar el convertidor, el bloqueo y la hidráulica.
 
 ## Siguiente secuencia de desarrollo
 

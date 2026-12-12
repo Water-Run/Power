@@ -36,9 +36,20 @@ L'alimentation comprend des [réservoirs finis](LIQUID_FUEL_TANK.fr.md) et des [
 
 `POWER_UNITY_EDITOR` n'est pas défini dans l'environnement actuel. L'import Studio, le rejeu et les tests préparés nécessitent encore des preuves réelles Editor/Play, de rendu et Player/IL2CPP.
 
-Tous les paramètres restent `unverified`. [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) et [PSA EC5 + AT8](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) conservent leurs frontières complètes et manifestes de preuve dans [assets/samples](../assets/samples). Les mesures OEM manquantes restent manquantes. Les licences et la provenance historique du code sont préservées.
+Tous les paramètres restent `unverified`. EA211 DJS + DQ200 et PSA EC5 + AT8 conservent leurs frontières complètes et manifestes de preuve dans [assets/samples](../assets/samples). Les mesures OEM manquantes restent manquantes. Les licences et la provenance historique du code sont préservées.
 
 CLI `list-labs`, la découverte des exemples MCP et la vérification série partagent [un catalogue de laboratoires](../assets/labs/catalog.json). La vérification contrôle qu'il couvre chaque source de laboratoire.
+
+## Données des véhicules
+
+Les deux configurations restent provisoires. Le tableau compte les entrées des deux inventaires de sources. Chaque valeur confirmée a son propre périmètre. La calibration exige encore de vérifier le véhicule donneur, les cartographies moteur et les données de transmission.
+
+| `source_manifest.toml` | `sources` | `confirmed_parameters` | `needs_verification` | `provisional_assumptions` |
+|---|---:|---:|---:|---:|
+| [EA211 DJS + DQ200](../assets/samples/ea211_djs_dq200/source_manifest.toml) | 7 | 21 | 11 | 4 |
+| [PSA EC5 + AT8 4AT](../assets/samples/psa_ec5_at8_4at/source_manifest.toml) | 7 | 15 | 12 | 4 |
+
+Vérifier d’abord le véhicule donneur et les cartographies moteur. Pour la DQ200, confirmer les rapports de pont et les données des embrayages. Pour l’AT8 à quatre rapports, confirmer le convertisseur, le verrouillage et le circuit hydraulique.
 
 ## Prochaine séquence de développement
 

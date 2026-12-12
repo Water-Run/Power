@@ -6,10 +6,32 @@
 
 A fixed nozzle transports fuel in either direction. Each cell tracks vapor mass and the mean time since fuel entered from either end. [Geometry and residence](RELAXING_FUEL_NOZZLE.md)
 
+| `dotnet run --file tools/Build.cs -- verify` | win-x64 · .NET 10.0.12 |
+|---|---|
+| managed_checks | 613/613 |
+| standard_assembly_checks_on_dotnet | 487/487 |
+| actual_mcp_groups | 73/73 |
+| laboratories | 69/69 |
+| all_sample_boundaries | 7674 |
+| [`bfb2ff0`](https://github.com/Water-Run/Power/commit/bfb2ff00258dd7fb687590df9d3b5dd7a0733e98) · unchanged_laboratories | 68/68 |
+| identical_complete_sample_boundaries | 7663/7663 |
+| zig_tests | 16/16 |
+| native_model_cs_groups | 6/6 |
+| original_baseline_values | 176 |
+| original_baseline_maximum_error | 0.0 |
+| native_library_sha256 | ad166e83ed17c6c5a397a6b904dc6e7d1ccf474c8f5a1d4a6a1fd003aee2e944 |
+| verification_log_sha256 | d34a3d46523dbc3eab9cf8adacb8de49cf237dddd12221c2b31d1841118e7121 |
+| C# 9 · syntax_only | 8/8 |
+| Studio · .NET · snapshot_history | 69/69 |
+| Studio · .NET · short_playback | 14/14 |
+| Unity Editor/Play/Player/IL2CPP | unverified |
+
+`artifacts/reports/resolved-nozzle-evidence.json` · `artifacts/reports/resolved-nozzle-baseline.json` · `artifacts/reports/resolved-nozzle-studio-checks.log` · `artifacts/reports/native-verification.json`
+
 | ID | win-x64 · .NET 10.0.12 |
 |---|---|
 | scope | `resolved nozzle` |
-| managed_checks | 12/12 |
+| resolved_nozzle_managed_checks | 12/12 |
 | schema_laboratories | 69/69 |
 | schema_negative_cases | 15/15 |
 | agent_examples | 68 |
